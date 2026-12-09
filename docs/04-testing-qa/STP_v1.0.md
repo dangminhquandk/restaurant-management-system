@@ -9,7 +9,7 @@
 
 ## 1. Chiến lược Xác minh & Xác nhận 4 Mức (*V&V Strategy* — `Bai 09` trang 5–12)
 
-Nhóm áp dụng mô hình kiểm thử chữ V (*V-Model* lồng trong 4 Sprint Agile) kết hợp nguyên tắc **Kiểm thử chéo độc lập**: thành viên viết mã nghiệp vụ cho một phân hệ không tự nghiệm thu hộp trắng/tích hợp phân hệ đó mà do QA Lead hoặc thành viên chéo thiết kế ca kiểm thử.
+Nhóm áp dụng mô hình kiểm thử chữ V (*V-Model* lồng trong 4 Sprint Agile) kết hợp nguyên tắc **Kiểm thử chéo độc lập**: thành viên viết mã nghiệp vụ cho một phân hệ không tự nghiệm thu hộp trắng/tích hợp phân hệ đó mà do thành viên phụ trách kiểm thử thiết kế ca kiểm thử.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 
 ## 2. Kết quả Độ phủ Mã nguồn Thực tế (*JaCoCo Coverage Report* — `NFR-06`)
 
-Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/backend/pom.xml#L150-L180) ép buộc mọi bản dựng `./mvnw verify` trên GitHub Actions phải đạt tối thiểu **`LINE >= 80%`** và **`BRANCH >= 75%`** cho toàn bộ tầng dịch vụ và miền nghiệp vụ cốt lõi.
+Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](../../backend/pom.xml#L150-L180) ép buộc mọi bản dựng `./mvnw verify` trên GitHub Actions phải đạt tối thiểu **`LINE >= 80%`** và **`BRANCH >= 75%`** cho toàn bộ tầng dịch vụ và miền nghiệp vụ cốt lõi.
 
 ### 2.1 Tổng hợp Độ phủ theo Gói (*Package Summary*)
 
@@ -68,7 +68,7 @@ Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](file:///Users/quandkh/
 ## 3. Thiết kế Kiểm thử Hộp trắng (*White-Box Testing & CFG* — `Bai 09` trang 13–27)
 
 ### 3.1 Hàm 1: `TableService.openTable(Long id, OpenTableRequest req, RmsUserPrincipal principal)`
-- **Tham chiếu mã nguồn:** [TableService.java](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/backend/src/main/java/com/hust/rms/service/TableService.java#L137-L172)
+- **Tham chiếu mã nguồn:** [TableService.java](../../backend/src/main/java/com/hust/rms/service/TableService.java#L137-L172)
 - **Số nút vị từ đơn ($P$):** `5` nút quyết định (`N1`: tìm bàn, `N2`: `status != AVAILABLE`, `N3`: `!Objects.equals(version, expectedVersion)`, `N4`: `existsByTableIdAndStatus(OPEN)`, `N5`: tìm nhân viên phục vụ).
 - **Độ phức tạp Cyclomatic McCabe:**
   $$V(G) = P + 1 = 5 + 1 = 6$$
@@ -101,7 +101,7 @@ flowchart TD
 ---
 
 ### 3.2 Hàm 2: `OrderItemStateMachine.validateTransition(current, target, actorRole, reason)`
-- **Tham chiếu mã nguồn:** [OrderItemStateMachine.java](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/backend/src/main/java/com/hust/rms/domain/state/OrderItemStateMachine.java#L16-L61)
+- **Tham chiếu mã nguồn:** [OrderItemStateMachine.java](../../backend/src/main/java/com/hust/rms/domain/state/OrderItemStateMachine.java#L16-L61)
 - **Độ phức tạp Cyclomatic:** Tách nhánh hủy món (`C1..C4`) và nhánh chuyển tiếp tiến trình chế biến `switch(current)` (`S1..S4`) $\Rightarrow V(G) = 9$ (đạt **100.0% Line & 100.0% Branch Coverage** `28/28` nhánh trong `StateMachineWhiteBoxTest`).
 
 ```mermaid
@@ -124,7 +124,7 @@ flowchart TD
 ---
 
 ### 3.3 Hàm 3: `PaymentService.confirmPayment(Long orderId, ConfirmPaymentRequest req, RmsUserPrincipal actor)`
-- **Tham chiếu mã nguồn:** [PaymentService.java](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/backend/src/main/java/com/hust/rms/service/PaymentService.java#L87-L143)
+- **Tham chiếu mã nguồn:** [PaymentService.java](../../backend/src/main/java/com/hust/rms/service/PaymentService.java#L87-L143)
 - **Số nút vị từ đơn ($P$):** `6` (`P1`: tìm đơn, `P2`: `status != OPEN`, `P3`: `paymentRepo.findByOrderId().isPresent()`, `P4`: `total <= 0`, `P5`: `strategy == null`, `P6`: tìm thu ngân) $\Rightarrow V(G) = 6 + 1 = 7$.
 
 ```mermaid

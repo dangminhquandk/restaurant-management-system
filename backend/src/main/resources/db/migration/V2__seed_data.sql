@@ -106,15 +106,15 @@ INSERT INTO order_items (order_id, menu_item_id, batch_no, quantity, unit_price,
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0001'), (SELECT id FROM menu_items WHERE name = 'Phở Bò Tái Lăn'), 1, 2, 75000, 'Ít hành lá', 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0001'), (SELECT id FROM menu_items WHERE name = 'Nem Rán Hà Nội'), 1, 1, 65000, NULL, 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0001'), (SELECT id FROM menu_items WHERE name = 'Trà Đào Cam Sả'), 1, 2, 38000, 'Ít đá', 'SERVED'),
--- ORD-SEED-0002: 1x Lẩu Riêu Cua (320k) + 4x Trà Đào (152k -> 156k? 3x Trà Sen 126k + 2x Nước Suối 30k = 476k)
+-- ORD-SEED-0002: 1x Lẩu Riêu Cua (320k) + 3x Trà Sen (126k) + 2x Nước Suối (30k) = 476k
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0002'), (SELECT id FROM menu_items WHERE name = 'Lẩu Riêu Cua Bắp Bò'), 1, 1, 320000, 'Nước dùng đậm', 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0002'), (SELECT id FROM menu_items WHERE name = 'Trà Sen Vàng Kem Cheese'), 1, 3, 42000, NULL, 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0002'), (SELECT id FROM menu_items WHERE name = 'Nước Suối Tinh Khiết'), 1, 2, 15000, NULL, 'SERVED'),
--- ORD-SEED-0003: 1x Set Nướng (295k) + 1x Cá Lăng (185k -> tổng 480k? 1x Set Nướng 295k + 2x Gỏi Cuốn 110k + 2x Nước Ép Cam 80k = 485k)
+-- ORD-SEED-0003: 1x Set Nướng (295k) + 2x Gỏi Cuốn (110k) + 2x Nước Ép Cam (80k) = 485k
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0003'), (SELECT id FROM menu_items WHERE name = 'Set Nướng Tổng Hợp Bách Khoa'), 1, 1, 295000, 'Ít cay', 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0003'), (SELECT id FROM menu_items WHERE name = 'Gỏi Cuốn Tôm Thịt'), 1, 2, 55000, NULL, 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0003'), (SELECT id FROM menu_items WHERE name = 'Nước Ép Cam Tươi'), 1, 2, 40000, 'Không đường', 'SERVED'),
--- ORD-SEED-0004: 1x Lẩu Thái (265k) + 1x Caramen (28k -> 3x Caramen 84k? 1x Bò Lúc Lắc 135k + 2x Bún Chả 140k + 1x Chè Khúc Bạch 38k + 1x Trà Sen 41k? -> 2x Bún Chả 140k + 1x Bò Lúc Lắc 135k + 1x Khoai Tây 45k + 1x Cà Phê 34k? Exact: 1x Gà Đồi 220k + 2x Cơm Rang 136k -> 356k; let's match 354k: 3x Bún Chả 210k + 2x Nem Rán 130k = 340k? Wait: 2x Bò Lúc Lắc 270k + 2x Trà Sen 84k = 354k!)
+-- ORD-SEED-0004: 2x Bò Lúc Lắc (270k) + 2x Trà Sen (84k) = 354k
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0004'), (SELECT id FROM menu_items WHERE name = 'Bò Lúc Lắc Khoai Tây'), 1, 2, 135000, 'Chín vừa', 'SERVED'),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0004'), (SELECT id FROM menu_items WHERE name = 'Trà Sen Vàng Kem Cheese'), 1, 2, 42000, NULL, 'SERVED'),
 -- ORD-SEED-0005: 2x Phở Bò (150k) + 2x Chè Khúc Bạch (76k) + 2x Nước Suối (30k) = 256k
@@ -124,10 +124,10 @@ INSERT INTO order_items (order_id, menu_item_id, batch_no, quantity, unit_price,
 
 INSERT INTO payments (order_id, cashier_id, method, amount, amount_received, change_amount, qr_payload, status, paid_at) VALUES
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0001'), (SELECT id FROM users WHERE username = 'staff1'), 'CASH', 291000, 300000, 9000, NULL, 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '2' DAY + INTERVAL '45' MINUTE),
-((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0002'), (SELECT id FROM users WHERE username = 'staff1'), 'VIETQR', 476000, 476000, 0, '00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454064760005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00026304', 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '1' DAY + INTERVAL '60' MINUTE),
-((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0003'), (SELECT id FROM users WHERE username = 'staff2'), 'VIETQR', 485000, 485000, 0, '00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454064850005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00036304', 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '1' DAY + INTERVAL '3' HOUR),
+((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0002'), (SELECT id FROM users WHERE username = 'staff1'), 'VIETQR', 476000, 476000, 0, '00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454064760005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-000263045B54', 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '1' DAY + INTERVAL '60' MINUTE),
+((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0003'), (SELECT id FROM users WHERE username = 'staff2'), 'VIETQR', 485000, 485000, 0, '00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454064850005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00036304DB25', 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '1' DAY + INTERVAL '3' HOUR),
 ((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0004'), (SELECT id FROM users WHERE username = 'staff1'), 'CASH', 354000, 400000, 46000, NULL, 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '3' HOUR),
-((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0005'), (SELECT id FROM users WHERE username = 'staff2'), 'VIETQR', 256000, 256000, 0, '00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454062560005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00056304', 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '1' HOUR);
+((SELECT id FROM orders WHERE order_code = 'ORD-SEED-0005'), (SELECT id FROM users WHERE username = 'staff2'), 'VIETQR', 256000, 256000, 0, '00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454062560005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00056304FAD1', 'COMPLETED', CURRENT_TIMESTAMP - INTERVAL '1' HOUR);
 
 INSERT INTO audit_logs (actor_id, action, target_type, target_id, detail, created_at) VALUES
 ((SELECT id FROM users WHERE username = 'admin'), 'SYSTEM_INIT', 'SYSTEM_SETTINGS', 1, 'Khởi tạo cấu hình mặc định Nhà Hàng Bách Khoa Bistro & VietQR EMVCo', CURRENT_TIMESTAMP - INTERVAL '2' DAY),
