@@ -24,7 +24,7 @@ Hệ thống Quản lý Nhà hàng Thực tế (IT3180) phục vụ quy trình v
 
 ### Option 2: Microservices (Tách riêng Auth Service, Order Service, KDS Service, Payment Service)
 - **Ưu điểm:** Cô lập lỗi và mở rộng độc lập từng dịch vụ ở quy mô chuỗi hàng nghìn nhà hàng.
-- **Nhược điểm:** Phát sinh chi phí hạ tầng lớn (API Gateway, Service Discovery, Message Broker ngoài như Kafka/RabbitMQ, 5–6 containers ngốn RAM); mất tính ACID trực tiếp giữa `ORDERS`, `DINING_TABLES` và `PAYMENTS`; vượt quá ngân sách 340 giờ công của nhóm 4 người (`RSK-03`, `RSK-05`).
+- **Nhược điểm:** Phát sinh chi phí hạ tầng lớn (API Gateway, Service Discovery, Message Broker ngoài như Kafka/RabbitMQ, 5–6 containers ngốn RAM); mất tính ACID trực tiếp giữa `ORDERS`, `DINING_TABLES` và `PAYMENTS`; vượt quá ngân sách 340 giờ công của nhóm 5 sinh viên (`RSK-03`, `RSK-05`).
 
 ### Option 3: Monolith Nguyên khối Không Tách Lớp (Script / Fat Controller)
 - **Ưu điểm:** Viết nhanh ở vài chức năng CRUD đầu tiên.

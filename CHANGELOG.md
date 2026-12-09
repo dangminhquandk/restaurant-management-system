@@ -14,6 +14,10 @@ Tất cả các thay đổi quan trọng và 5 mốc **Đường cơ sở (Basel
 - **PR `#8` (`refactor/ch08-extract-order-code-generator`):** Tách thành phần `OrderCodeGenerator` khỏi `TableService` đạt độ kết dính đơn chức năng (*Functional Cohesion*) mà không làm thay đổi hành vi nghiệp vụ bên ngoài.
 - **PR `#9` (`refactor/ch08-extract-pos-cart-hook`):** Tách custom hook `usePosCart` khỏi `OrderPadPage.tsx` kèm kiểm thử đơn vị độc lập `usePosCart.test.ts`.
 
+### Fixed & Updated (Kiểm thử E2E & Đồng bộ 5 Thành viên)
+- **Truy vấn lịch sử hóa đơn trên PostgreSQL 16:** Loại bỏ tham số `null` không tường minh kiểu trong JPQL `OrderRepository` bằng `findOrderSummariesInWindow` (`Instant.EPOCH` → `9999-12-31T23:59:59Z`) và lọc tường minh tại `OrderService`.
+- **Hoàn thiện dữ liệu & hồ sơ Nhóm 1 (5 thành viên):** Bổ sung thành viên thứ 5 `Nguyễn Đăng Khôi (202416535)` (`kitchen2 / kitchen123` trong `V2__seed_data.sql` & `seed.sql`), hoàn chỉnh checksum CRC-16/CCITT-FALSE cho toàn bộ payload VietQR mẫu, và chuẩn hóa toàn bộ liên kết nội bộ trong kho tài liệu Markdown sang đường dẫn tương đối.
+
 ---
 
 ## [0.9.0-rc] — Baseline `BL-04` (Release Candidate — Sprint 3, PR `#6`)
@@ -28,7 +32,7 @@ Tất cả các thay đổi quan trọng và 5 mốc **Đường cơ sở (Basel
 ## [0.3.0-alpha] — Baseline `BL-03` (Core Alpha — Sprint 2, PR `#4`)
 ### Added
 - **Backend Core (Spring Boot 3.3.5):** Khởi tạo Flyway migrations `V1__init_schema.sql` & `V2__seed_data.sql`, xác thực Stateless JWT + BCrypt, CRUD Khu vực / Danh mục / Thực đơn (xóa mềm `deleted_at`, tìm kiếm không dấu) / Bàn / Nhân sự (bảo vệ `ADMIN` cuối cùng), mở bàn có `@Version` Optimistic Locking (kiểm thử 5 luồng đồng thời `TableConcurrencyIntegrationTest`) và gọi món theo lượt (`batch_no`).
-- **Frontend Core (React 18 + TypeScript + Tailwind):** Thiết lập hệ thống thiết kế *Tactile Bistro Command*, trang đăng nhập nhanh 1 chạm (`LoginPage`), sơ đồ bàn 4 màu (`FloorMapPage`), màn hình gọi món $\le 3$ chạm (`OrderPadPage`) và các trang quản trị CRUD.
+- **Frontend Core (React 18 + TypeScript + Tailwind):** Thiết lập hệ thống giao diện cảm ứng trực quan cho POS & KDS, trang đăng nhập nhanh 1 chạm (`LoginPage`), sơ đồ bàn 4 màu (`FloorMapPage`), màn hình gọi món $\le 3$ chạm (`OrderPadPage`) và các trang quản trị CRUD.
 
 ---
 

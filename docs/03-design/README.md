@@ -19,6 +19,6 @@
    - [ADR-0003: Kiểm soát đồng thời bằng Khóa lạc quan `@Version`](adr/ADR-0003-optimistic-locking-concurrency.md)
    - [ADR-0004: Sinh mã VietQR động chuẩn NAPAS EMVCo (CRC16-CCITT)](adr/ADR-0004-vietqr-emvco-dynamic-payload.md)
 3. **[schema.sql](schema.sql) & [seed.sql](seed.sql):**
-   - Lược đồ 10 bảng chuẩn 3NF tương thích PostgreSQL 16 & H2, kèm dữ liệu mẫu (4 tài khoản phân quyền, 3 khu vực, 20 bàn, 5 danh mục, 24 món ăn, 5 hóa đơn lịch sử).
+   - Lược đồ 10 bảng chuẩn 3NF tương thích PostgreSQL 16 & H2, kèm dữ liệu mẫu (5 tài khoản phân quyền, 3 khu vực, 20 bàn, 5 danh mục, 24 món ăn, 5 hóa đơn lịch sử).
 4. **[UI_UX_EVALUATION.md](UI_UX_EVALUATION.md):**
-   - Phân tích người dùng/tác vụ, hệ thống thiết kế *"Tactile Bistro Command"*, Wireframe Lo-Fi POS & KDS, và kết quả đánh giá 5 thuộc tính sử dụng theo `Bai 07_2` P32.
+   - Phân tích người dùng/tác vụ, bảng màu & quy chuẩn giao diện cảm ứng cho POS/KDS, Wireframe Lo-Fi POS & KDS, và kết quả đánh giá 5 thuộc tính sử dụng theo `Bai 07_2` P32.
