@@ -2,7 +2,7 @@
 
 > **Dự án:** Hệ thống Quản lý Nhà hàng Thực tế (Restaurant Management System)  
 > **Học phần:** Nhập môn Công nghệ Phần mềm (IT3180) — Chương 5: Quản lý Cấu hình Phần mềm  
-> **Configuration Manager:** Vũ Tuấn Anh (`202416635`) | **Tham chiếu chuẩn:** IEEE 828 / IEEE 1042 (`Bai 05` P13)
+> **Phụ trách quản lý cấu hình (SCM):** Vũ Tuấn Anh (`202416635`) | **Tham chiếu chuẩn:** IEEE 828 / IEEE 1042 (`Bai 05` P13)
 
 ---
 
@@ -18,11 +18,11 @@ Theo `Bai 05` P18–22, không đưa toàn bộ mọi tệp tạm trên máy cá
 | Mã SCI | Nhóm mục cấu hình | Đường dẫn / Tệp đại diện trong kho lưu trữ | Chủ sở hữu (Owner) | Quy tắc đặt tên & Phiên bản |
 | :---: | :--- | :--- | :--- | :--- |
 | **SCI-01** | Tài liệu Quản lý & SCM | `README.md`, `CHANGELOG.md`, `docs/01-project-management/*.md` | Quân & Tuấn Anh | Chữ hoa `TEN_TAI_LIEU.md`, cập nhật theo Baseline |
-| **SCI-02** | Đặc tả Yêu cầu (SRS) | `docs/02-requirements/SRS_v1.0.md` | Nghĩa | Kèm hậu tố phiên bản `_vX.Y.md` |
+| **SCI-02** | Đặc tả Yêu cầu (SRS) | `docs/02-requirements/SRS_v1.0.md` | Nghĩa & Khôi | Kèm hậu tố phiên bản `_vX.Y.md` |
 | **SCI-03** | Tài liệu Thiết kế (SDD & UI) | `docs/03-design/SDD_v1.0.md`, `docs/03-design/schema.sql`, `seed.sql` | Quân & Hải | Tách riêng kiến trúc, DDL và bằng chứng UI |
 | **SCI-04** | Tài liệu QA & Bảo trì | `docs/04-testing-qa/STP_v1.0.md`, `MAINTENANCE_LOG.md` | Nghĩa | Gắn với mã `TC-XX` và `BUG-XX` |
-| **SCI-05** | Mã nguồn Backend | `backend/src/**`, `backend/pom.xml` | Quân, Tuấn Anh, Nghĩa | Package `com.hust.rms.*`, Google Java Style |
-| **SCI-06** | Mã nguồn Frontend | `frontend/src/**`, `frontend/package.json` | Hải, Tuấn Anh | TypeScript strict, ESLint + Prettier |
+| **SCI-05** | Mã nguồn Backend | `backend/src/**`, `backend/pom.xml` | Quân, Tuấn Anh, Khôi | Package `com.hust.rms.*`, Google Java Style |
+| **SCI-06** | Mã nguồn Frontend | `frontend/src/**`, `frontend/package.json` | Hải, Tuấn Anh, Khôi | TypeScript strict, ESLint + Prettier |
 | **SCI-07** | Bộ kiểm thử tự động | `backend/src/test/**`, `frontend/src/**/*.test.tsx` | Toàn nhóm *(chéo tác giả)* | Đặt tên `*Test.java` / `*.test.tsx` |
 | **SCI-08** | Cấu hình Hạ tầng & CI | `docker-compose.yml`, `Dockerfile`, `.env.example`, `.github/**` | Tuấn Anh | Cấm commit file `.env` chứa secret thật |
 
@@ -91,7 +91,7 @@ Khi một yêu cầu thay đổi phát sinh sau khi đã đóng băng Baseline (
 ```mermaid
 flowchart LR
     CR["1. Tạo Change Request Issue (CR-XX)"] --> EVAL["2. Phân tích Tác động (Chi phí, Rủi ro, SCI)"]
-    EVAL --> CCB{"3. PM & CM phê duyệt?"}
+    EVAL --> CCB{"3. Nhóm trưởng & Phụ trách SCM duyệt?"}
     CCB -- "Từ chối" --> REJ["Đóng CR & Thông báo lý do"]
     CCB -- "Chấp thuận" --> ASSIGN["4. Tạo nhánh & Cập nhật SCI liên quan"]
     ASSIGN --> SQA["5. Code Review + Test hồi quy (SQA)"]

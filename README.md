@@ -56,11 +56,11 @@ restaurant-management-system/
 ```
 
 ### Danh mục Hồ sơ Kỹ nghệ Phần mềm Chính thức
-- **Quản lý dự án & Cấu hình:** [PROJECT_MANAGEMENT_PLAN.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/01-project-management/PROJECT_MANAGEMENT_PLAN.md) • [PRODUCT_BACKLOG.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/01-project-management/PRODUCT_BACKLOG.md) • [SCM_PLAN.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/01-project-management/SCM_PLAN.md)
-- **Phân tích yêu cầu:** [SRS_v1.0.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/02-requirements/SRS_v1.0.md)
-- **Thiết kế hệ thống & Giao diện:** [SDD_v1.0.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/03-design/SDD_v1.0.md) • [schema.sql](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/03-design/schema.sql) • [UI_UX_EVALUATION.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/03-design/UI_UX_EVALUATION.md)
-- **Kiểm thử & Bảo trì:** [STP_v1.0.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/04-testing-qa/STP_v1.0.md) • [MAINTENANCE_LOG.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/04-testing-qa/MAINTENANCE_LOG.md)
-- **Báo cáo tổng kết & Vấn đáp:** [Bao_cao_BTL_IT3180_Nhom1_Final.docx](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/05-presentations/Bao_cao_BTL_IT3180_Nhom1_Final.docx) • [DEFENSE_PLAYBOOK_QNA.md](file:///Users/quandkh/Documents/Learning%20Hub/restaurant-management-system/docs/05-presentations/DEFENSE_PLAYBOOK_QNA.md)
+- **Quản lý dự án & Cấu hình:** [PROJECT_MANAGEMENT_PLAN.md](docs/01-project-management/PROJECT_MANAGEMENT_PLAN.md) • [PRODUCT_BACKLOG.md](docs/01-project-management/PRODUCT_BACKLOG.md) • [SCM_PLAN.md](docs/01-project-management/SCM_PLAN.md)
+- **Phân tích yêu cầu:** [SRS_v1.0.md](docs/02-requirements/SRS_v1.0.md)
+- **Thiết kế hệ thống & Giao diện:** [SDD_v1.0.md](docs/03-design/SDD_v1.0.md) • [schema.sql](docs/03-design/schema.sql) • [UI_UX_EVALUATION.md](docs/03-design/UI_UX_EVALUATION.md)
+- **Kiểm thử & Bảo trì:** [STP_v1.0.md](docs/04-testing-qa/STP_v1.0.md) • [MAINTENANCE_LOG.md](docs/04-testing-qa/MAINTENANCE_LOG.md)
+- **Báo cáo tổng kết & Vấn đáp:** [Bao_cao_BTL_IT3180_Nhom1_Final.docx](docs/05-presentations/Bao_cao_BTL_IT3180_Nhom1_Final.docx) • [DEFENSE_PLAYBOOK_QNA.md](docs/05-presentations/DEFENSE_PLAYBOOK_QNA.md)
 
 ---
 

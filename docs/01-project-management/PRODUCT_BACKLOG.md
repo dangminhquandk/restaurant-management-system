@@ -23,9 +23,9 @@
 
 | Story ID | Epic | User Story | Liên kết SRS | MoSCoW | SP | Sprint | Tiêu chí nghiệm thu chính (Acceptance Criteria) |
 | :---: | :---: | :--- | :--- | :--- | :---: | :---: | :--- |
-| **US-01** | EP-01 | Là PM/CM, tôi muốn chuẩn hóa repo Git, CI và bộ tài liệu kế hoạch/SCM để cả nhóm cộng tác chuẩn CNPM. | NFR-06 | Must | 3 | S1 | Root có `README`, `LICENSE`, `CHANGELOG`, `.github/*`, `PROJECT_MANAGEMENT_PLAN`, `SCM_PLAN`. |
-| **US-02** | EP-01 | Là QA/Nhóm, tôi muốn có bản đặc tả `SRS v1.0` đầy đủ mô hình DFD, UML, FSM, ERD và RTM để thống nhất phạm vi trước khi thiết kế. | FR-01..22 | Must | 8 | S1 | Đủ 22 FR, 8 NFR định lượng, 6 Use Case chi tiết, 5 nhóm mô hình WebApp và ma trận RTM 100%. |
-| **US-03** | EP-01 | Là UI/UX Lead, tôi muốn hoàn thành Wireframe → Style Guide → Figma Prototype và khảo sát 5 tiêu chí sử dụng để tối ưu POS/KDS. | NFR-03 | Must | 5 | S1–S2 | Có ảnh/link Wireframe đơn sắc, Figma Hi-Fi và bảng tổng hợp đánh giá từ ≥ 5 người dùng thử. |
+| **US-01** | EP-01 | Là Nhóm trưởng / Phụ trách SCM, tôi muốn chuẩn hóa repo Git, CI và bộ tài liệu kế hoạch/SCM để cả nhóm cộng tác chuẩn CNPM. | NFR-06 | Must | 3 | S1 | Root có `README`, `LICENSE`, `CHANGELOG`, `.github/*`, `PROJECT_MANAGEMENT_PLAN`, `SCM_PLAN`. |
+| **US-02** | EP-01 | Là thành viên phụ trách đặc tả & kiểm thử, tôi muốn có bản đặc tả `SRS v1.0` đầy đủ mô hình DFD, UML, FSM, ERD và RTM để thống nhất phạm vi trước khi thiết kế. | FR-01..22 | Must | 8 | S1 | Đủ 22 FR, 8 NFR định lượng, 6 Use Case chi tiết, 5 nhóm mô hình WebApp và ma trận RTM 100%. |
+| **US-03** | EP-01 | Là thành viên phụ trách giao diện, tôi muốn hoàn thành Wireframe → Style Guide → Figma Prototype và khảo sát 5 tiêu chí sử dụng để tối ưu POS/KDS. | NFR-03 | Must | 5 | S1–S2 | Có ảnh/link Wireframe đơn sắc, Figma Hi-Fi và bảng tổng hợp đánh giá từ ≥ 5 người dùng thử. |
 | **US-04** | EP-02 | Là Nhân viên (Thu ngân/Bếp/Admin), tôi muốn đăng nhập bằng tài khoản cá nhân để truy cập đúng màn hình theo vai trò. | FR-01, FR-02, NFR-05 | Must | 5 | S2 | Đăng nhập trả về JWT hợp lệ; sai mật khẩu trả `401`; truy cập API sai quyền trả `403`. |
 | **US-05** | EP-02 | Là Quản lý, tôi muốn tạo, sửa, khóa/mở khóa tài khoản nhân viên và gán vai trò để kiểm soát nhân sự. | FR-03 | Must | 3 | S2 | Admin tạo/cập nhật/vô hiệu hóa user; mật khẩu băm BCrypt; không tự xóa tài khoản Admin duy nhất. |
 | **US-06** | EP-02 | Là Quản lý, tôi muốn thêm/sửa/xóa mềm danh mục và món ăn (tên, giá, ảnh, mô tả) để cập nhật thực đơn kịp thời. | FR-19, FR-20 | Must | 5 | S2 | CRUD danh mục và món ăn hoạt động; giá ≥ 0; xóa mềm không làm hỏng lịch sử hóa đơn cũ. |
@@ -44,7 +44,7 @@
 | **US-19** | EP-05 | Là Thu ngân, tôi muốn xem/in phiếu tạm tính, hóa đơn thanh toán và tra cứu lịch sử hóa đơn để đối soát khi khách hỏi. | FR-18 | Should | 3 | S3 | Có giao diện in CSS `@media print` rõ ràng; lọc lịch sử hóa đơn theo ngày, bàn, phương thức. |
 | **US-20** | EP-02 | Là Quản lý, tôi muốn hệ thống ghi lại Audit Log cho thao tác hủy món đã nấu, đổi giá món hoặc xác nhận thanh toán để chống thất thoát. | FR-03, NFR-05 | Should | 3 | S3 | Lưu bảng `AUDIT_LOGS` (ai, làm gì, lúc nào, dữ liệu cũ/mới) và xem được trong Admin. |
 | **US-21** | EP-05 | Là Thu ngân, tôi muốn áp dụng mã giảm giá (%) hoặc tách riêng một số món sang hóa đơn mới khi khách chia tiền. | FR-16 *(mở rộng)* | Could | 5 | S4 | Chỉ triển khai nếu hoàn thành 100% các mục Must-have trước giữa Sprint 4. |
-| **US-22** | EP-06 | Là QA Lead / DevOps, tôi muốn hoàn tất kiểm thử White-box (JaCoCo ≥ 75%), Black-box và đóng gói Docker Compose 1-click. | NFR-06, NFR-07 | Must | 8 | S4 | `STP_v1.0.md` + CFG + BVA/DT + Maintenance Log; `docker compose up` chạy trọn hệ thống kèm seed data. |
+| **US-22** | EP-06 | Là thành viên phụ trách kiểm thử & triển khai, tôi muốn hoàn tất kiểm thử White-box (JaCoCo ≥ 75%), Black-box và đóng gói Docker Compose 1-click. | NFR-06, NFR-07 | Must | 8 | S4 | `STP_v1.0.md` + CFG + BVA/DT + Maintenance Log; `docker compose up` chạy trọn hệ thống kèm seed data. |
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Học phần:** Nhập môn Công nghệ Phần mềm (IT3180) — Chương 7_2: Thiết kế Giao diện Người dùng  
 > **Chuẩn quy trình:** Thiết kế lặp lấy người dùng làm trung tâm **ISO 9241-210** (`Bai 07_2` P16–17)  
-> **Chủ trì:** Đào Trần Hoàng Hải (`202416190` — UI/UX Lead) | **Baseline:** `BL-02` (`v0.2.0-design`)
+> **Chủ trì:** Đào Trần Hoàng Hải (`202416190` — Phụ trách thiết kế giao diện) | **Baseline:** `BL-02` (`v0.2.0-design`)
 
 ---
 
@@ -16,9 +16,9 @@
 
 ---
 
-## 2. Định Hướng Thẩm Mỹ & Hệ Thống Thiết Kế ("Tactile Bistro Command")
+## 2. Định Hướng Thẩm Mỹ & Giao Diện Cảm Ứng Trực Quan cho POS & KDS
 
-Để tránh giao diện khung mẫu chung chung, hệ thống thiết kế thống nhất triết lý **"Tactile Bistro Command"** tuân thủ 3 Quy tắc Vàng của `Bai 07_2` P10 (*Đặt người dùng trong sự kiểm soát – Giảm tải bộ nhớ ngắn hạn – Duy trì tính nhất quán*):
+Để tránh giao diện khung mẫu chung chung, hệ thống thiết kế thống nhất phong cách **Giao diện Cảm ứng Trực quan** tuân thủ 3 Quy tắc Vàng của `Bai 07_2` P10 (*Đặt người dùng trong sự kiểm soát – Giảm tải bộ nhớ ngắn hạn – Duy trì tính nhất quán*):
 
 ### 2.1 Bảng Biến Màu Ngữ Nghĩa & Kiểu Chữ (`Bai 07_2` P56 — Tối đa 3 nhóm font/màu chữ)
 ```css

@@ -75,6 +75,23 @@ class Crc16AndVietQrUnitTest {
 
         assertThrows(IllegalArgumentException.class, () ->
                 EmvCoVietQrBuilder.buildDynamicVietQr("970415", "123", "RMS", BigDecimal.ZERO, "TEST"));
+
+        // Kiểm chứng toàn bộ chuỗi VietQR mẫu trong V2__seed_data.sql có CRC-16/CCITT-FALSE khớp tuyệt đối
+        assertEquals(
+                "00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454064760005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-000263045B54",
+                EmvCoVietQrBuilder.buildDynamicVietQr("970415", "113366668888", "NHA HANG DEMO IT3180",
+                        new BigDecimal("476000"), "THANHTOAN ORD-SEED-0002")
+        );
+        assertEquals(
+                "00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454064850005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00036304DB25",
+                EmvCoVietQrBuilder.buildDynamicVietQr("970415", "113366668888", "NHA HANG DEMO IT3180",
+                        new BigDecimal("485000"), "THANHTOAN ORD-SEED-0003")
+        );
+        assertEquals(
+                "00020101021238560010A0000007270126000697041501121133666688880208QRIBFTTA530370454062560005802VN5920NHA HANG DEMO IT31806006HA NOI62270823THANHTOAN ORD-SEED-00056304FAD1",
+                EmvCoVietQrBuilder.buildDynamicVietQr("970415", "113366668888", "NHA HANG DEMO IT3180",
+                        new BigDecimal("256000"), "THANHTOAN ORD-SEED-0005")
+        );
     }
 
     @Test
