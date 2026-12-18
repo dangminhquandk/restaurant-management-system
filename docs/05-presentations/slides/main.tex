@@ -1,0 +1,636 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+%% Giao diện trình chiếu chính thức ĐH Bách khoa Hà Nội (HUST-Beamer-Theme)
+%% Phiên bản Đỏ — Trường Công nghệ Thông tin và Truyền thông (SoICT)
+\usetheme[
+  color=red,
+  font=lato,
+  titlefont=avantgarde,
+  footerlogo=hust,
+  bar=thin,
+  titlepage=cover,
+  sectionpage=panel,
+  numbering=fraction,
+  progressbar=on,
+  dateaddress=on,
+  address={Hà Nội},
+  logolayout=1,
+  unit={TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG},
+  framebg=on,
+  footermeta=on
+]{HUST}
+
+%% Các gói chuẩn nhẹ (không cần minted / -shell-escape)
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc, backgrounds}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%% Màu bổ trợ tinh tế cho trạng thái và sơ đồ kiến trúc
+\definecolor{RmsGreen}{HTML}{059669}
+\definecolor{RmsBlue}{HTML}{0284C7}
+\definecolor{RmsAmber}{HTML}{D97706}
+\definecolor{RmsSlate}{HTML}{0F172A}
+\definecolor{RmsBgLight}{HTML}{F8FAFC}
+\definecolor{RmsBorder}{HTML}{CBD5E1}
+
+%% Macro khung ảnh chụp màn hình có viền mảnh sắc nét trên nền trắng
+\newcommand{\slideimg}[3][4.25cm]{%
+  \begin{tikzpicture}
+    \node[
+      inner sep=1.5pt,
+      draw=HUSTGrey!65,
+      line width=0.55pt,
+      fill=white,
+      rounded corners=2pt
+    ] {\includegraphics[width=0.96\linewidth, height=#1, keepaspectratio]{#2}};
+  \end{tikzpicture}\par
+  \vspace{3pt}
+  {\scriptsize\textcolor{HUSTBlack!85}{#3}\par}%
+}
+
+%% Macro thẻ màu nhỏ gọn (Card)
+\newcommand{\rmsbadge}[2]{%
+  \tikz[baseline=-0.5ex]\node[
+    fill=#1, text=white, rounded corners=1.5pt,
+    inner xsep=4pt, inner ysep=1.5pt, font=\tiny\bfseries
+  ]{#2};%
+}
+
+%% Thông tin đề tài (khớp 100% báo cáo BTL cuối kỳ & Release v1.0.0)
+\title[Hệ thống Quản lý Nhà hàng Thực tế (IT3180)]{%
+  {\fontsize{8.2}{10}\selectfont\normalfont BÁO CÁO BÀI TẬP LỚN --- NHẬP MÔN CNPM (IT3180)}\\[2pt]
+  {\fontsize{13.5}{16}\selectfont\bfseries Hệ thống Quản lý Nhà hàng Thực tế\\(Restaurant Management System)}%
+}
+\subtitle{POS phục vụ -- Màn hình Bếp KDS thời gian thực -- VietQR động}
+\author[Nhóm 1]{\texorpdfstring{%
+  \vspace{-0.85em}%
+  {\fontsize{8.4}{10}\selectfont\color{hustaccent}\textbf{GVHD:} TS. Nguyễn Nhất Hải}\\[2pt]
+  {\fontsize{7.4}{9}\selectfont\color{hustblack}\textbf{Nhóm 1 -- Sinh viên thực hiện:}}\\[1pt]
+  {\fontsize{7.1}{8.8}\selectfont\color{hustblack}\normalfont
+    1. Đặng Minh Quân -- 202416323 \textit{(Nhóm trưởng)}\\
+    2. Đào Trần Hoàng Hải -- 202416190\\
+    3. Vũ Tuấn Anh -- 202416635\\
+    4. Bùi Đại Nghĩa -- 202416302\\
+    5. Nguyễn Đăng Khôi -- 202416535%
+  }%
+}{Nhóm 1 (5 thành viên) -- GVHD: TS. Nguyễn Nhất Hải}}
+\institute{\vspace{-0.2em}{\fontsize{7.1}{8.5}\selectfont Trường Công nghệ Thông tin và Truyền thông, ĐHBK Hà Nội}}
+\date{\vspace{-0.2em}{\fontsize{6.8}{8}\selectfont\hustdate{19}{12}{2026}}}
+
+\begin{document}
+
+%% =============================================================================
+%% TRANG BÌA & MỤC LỤC
+%% =============================================================================
+\hustsetup{slogantext={}}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+\begin{frame}[noprogressbar]{\husttoctitle}{\husttocsubtitle}
+  \tableofcontents[split=3,hideallsubsections]
+\end{frame}
+
+%% =============================================================================
+%% PHẦN 1: TỔNG QUAN & QUẢN LÝ DỰ ÁN
+%% =============================================================================
+\section[Tổng quan]{Tổng quan \& Quản lý dự án}
+
+\begin{frame}{Đặt vấn đề \& Mục tiêu định lượng}{Khảo sát nhà hàng phục vụ tại chỗ (Dine-in) quy mô 20--50 bàn}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{\footnotesize 3 điểm nghẽn của quy trình thủ công}
+        \begin{itemize}\setlength{\itemsep}{3pt}\scriptsize
+          \item \textbf{Độ trễ \& sai sót order giấy:} Di chuyển giữa sảnh và bếp mất 3--5 phút/lượt, dễ đọc nhầm chữ hoặc sót ghi chú khẩu vị.
+          \item \textbf{Bất đồng bộ Bếp -- Sảnh:} Bếp hết món nhưng phục vụ vẫn nhận đơn; món đã chín không báo kịp khiến đồ ăn nguội.
+          \item \textbf{Thanh toán chậm \& khó đối soát:} Tính nhầm tiền mặt, kiểm tra chuyển khoản QR tĩnh thủ công dễ nhầm lẫn.
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.50\textwidth}
+      \begin{alertblock}{\footnotesize 4 mục tiêu định lượng đã hoàn thành}
+        \begin{itemize}\setlength{\itemsep}{3pt}\scriptsize
+          \item \rmsbadge{RmsGreen}{NFR-01}\ \textbf{Đồng bộ KDS tức thời:} STOMP đạt độ trễ \textbf{$< 200$\,ms} (mục tiêu $< 1.000$\,ms) trong mạng LAN.
+          \item \rmsbadge{RmsBlue}{NFR-03}\ \textbf{Thao tác POS tối giản:} Chọn bàn $\to$ chọn món $\to$ gửi bếp trong \textbf{$\le 3$ chạm}, nút $\ge 48{\times}48$\,px.
+          \item \rmsbadge{HUSTRed}{NFR-02}\ \textbf{Toàn vẹn đồng thời:} Chặn \textbf{100\%} mở trùng bàn nhờ khóa lạc quan \texttt{@Version}.
+          \item \rmsbadge{RmsAmber}{NFR-08}\ \textbf{VietQR động EMVCo:} Chuỗi NAPAS 247 (CRC-16/CCITT) khớp đúng tiền \& mã đơn.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{5pt}
+  \begin{center}
+    \begin{tikzpicture}[
+      box/.style={draw=HUSTRed!70, fill=HUSTRed!6, rounded corners=3pt, minimum height=0.60cm, inner xsep=9pt, font=\scriptsize\bfseries, text=HUSTBlack},
+      arr/.style={-{Stealth[length=4pt]}, thick, color=HUSTRed}
+    ]
+      \node[box] (a) {Khách / Bàn ăn};
+      \node[box, right=0.75cm of a] (b) {POS Phục vụ ($\le 3$ chạm)};
+      \node[box, fill=RmsSlate, text=white, draw=RmsSlate, right=1.85cm of b] (c) {KDS Bếp (FIFO)};
+      \node[box, right=0.75cm of c] (d) {VietQR \& Báo cáo};
+      \draw[arr] (a) -- (b);
+      \draw[arr,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (b) -- node[above=2pt, font=\tiny\bfseries, text=HUSTRed]{STOMP $<200$\,ms} (c);
+      \draw[arr] (c) -- (d);
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Tổ chức Nhóm 1 (5 thành viên) \& Lộ trình Baseline}{Agile/Scrum 4 Sprint (8 tuần) kết hợp 5 Đường cơ sở Quản lý cấu hình (SCM)}
+  \fontsize{6.1}{7.3}\selectfont
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{C{0.4cm} L{2.4cm} C{1.2cm} L{3.1cm} Y C{0.75cm}}
+    \toprule
+    \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Vai trò quy trình CNPM} & \textbf{Phân hệ kỹ thuật phụ trách} & \textbf{Đóng góp} \\
+    \midrule
+    1 & \textbf{Đặng Minh Quân} & \texttt{202416323} & Nhóm trưởng --- Kế hoạch \& CSDL & \texttt{SDD}, \texttt{schema.sql} 3NF; Backend bàn ăn \texttt{@Version}, chuyển/gộp ACID, STOMP & 20\% \\
+    2 & \textbf{Đào Trần Hoàng Hải} & \texttt{202416190} & Thiết kế giao diện \& UX & Figma, đánh giá UI/UX; Frontend POS (\texttt{FloorMap}, \texttt{OrderPad}, \texttt{usePosCart}) \& KDS & 20\% \\
+    3 & \textbf{Vũ Tuấn Anh} & \texttt{202416635} & Quản lý cấu hình (Git, CI, Docker) & \texttt{SCM\_PLAN}, GitHub Actions CI, Docker Compose; Auth JWT/RBAC \& Admin CRUD & 20\% \\
+    4 & \textbf{Bùi Đại Nghĩa} & \texttt{202416302} & Kiểm thử chất lượng \& Tài liệu & \texttt{SRS}, RTM, \texttt{STP}, Nhật ký bảo trì, báo cáo; JUnit 5/JaCoCo \& Vitest chéo & 20\% \\
+    5 & \textbf{Nguyễn Đăng Khôi} & \texttt{202416535} & Nghiệp vụ, VietQR \& Thống kê & \texttt{ADR-0004}; VietQR EMVCo CRC16, in hóa đơn, lịch sử đơn, doanh thu \& Audit & 20\% \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{6pt}
+  {\footnotesize\textbf{5 mốc Đường cơ sở (SCM Baselines) đã đóng băng trên GitHub:}\par}
+  \vspace{3pt}
+  \begin{center}
+    \begin{tikzpicture}[
+      bl/.style={draw=HUSTRed, fill=white, rounded corners=2.5pt, minimum width=2.45cm, minimum height=0.82cm, align=center, font=\fontsize{5.6}{6.8}\selectfont, inner sep=2pt},
+      ar/.style={-{Stealth[length=3.5pt]}, thick, color=HUSTRed}
+    ]
+      \node[bl] (b1) {\textbf{\color{HUSTRed}BL-01: v0.1.0-srs}\\Tuần 2 (Sprint 1)\\PMP, SCM, SRS v1.0};
+      \node[bl, right=0.3cm of b1] (b2) {\textbf{\color{HUSTRed}BL-02: v0.2.0-design}\\Tuần 3 (PR \#2)\\SDD, 4 ADRs, DDL 3NF};
+      \node[bl, right=0.3cm of b2] (b3) {\textbf{\color{HUSTRed}BL-03: v0.3.0-alpha}\\Tuần 4 (PR \#4)\\JWT, POS, Admin CRUD};
+      \node[bl, right=0.3cm of b3] (b4) {\textbf{\color{HUSTRed}BL-04: v0.9.0-rc}\\Tuần 6 (PR \#6)\\STOMP KDS, VietQR};
+      \node[bl, fill=HUSTRed, text=white, right=0.3cm of b4] (b5) {\textbf{BL-05: v1.0.0}\\Tuần 8 (PR \#11--\#14)\\JaCoCo, Docker, Báo cáo};
+      \draw[ar] (b1) -- (b2);
+      \draw[ar] (b2) -- (b3);
+      \draw[ar] (b3) -- (b4);
+      \draw[ar] (b4) -- (b5);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{2pt}
+  \centering{\fontsize{5.6}{6.6}\selectfont\textcolor{HUSTBlack!75}{Áp dụng quy trình Git Flow (\texttt{feature/*} / \texttt{refactor/*} $\to$ PR có Code Review Checklist $\to$ CI xanh 3/3 $\to$ \texttt{develop} $\to$ \texttt{main}) --- Tổng ước lượng: 340 giờ công (92 SP).}}
+\end{frame}
+
+%% =============================================================================
+%% PHẦN 2: PHÂN TÍCH & ĐẶC TẢ YÊU CẦU
+%% =============================================================================
+\section[Yêu cầu]{Phân tích \& Đặc tả yêu cầu}
+
+\begin{frame}{Phạm vi MoSCoW, Tác nhân \& 22 Yêu cầu chức năng}{Đặc tả chi tiết tại \texttt{SRS\_v1.0.md} với 4 tác nhân chính \& 6 Use Case trọng tâm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{\fontsize{6.6}{8}\selectfont FR-01..03, FR-19..21 --- Xác thực \& Quản trị (ADMIN)}
+        \fontsize{6.3}{7.5}\selectfont
+        \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+          \item Đăng nhập Stateless JWT HS256, mã hóa BCrypt.
+          \item RBAC 3 vai trò (\texttt{ADMIN}, \texttt{STAFF}, \texttt{KITCHEN}); bảo vệ Admin cuối.
+          \item CRUD Khu vực, Bàn, Danh mục, Thực đơn (\texttt{deleted\_at}) \& Nhân sự.
+        \end{itemize}
+      \end{block}
+      \vspace{1pt}
+      \begin{block}{\fontsize{6.6}{8}\selectfont FR-12..15 --- Điều phối Bếp KDS (KITCHEN)}
+        \fontsize{6.3}{7.5}\selectfont
+        \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+          \item Nhận đơn qua \texttt{/topic/kds/orders} (FIFO + chuông + SLA).
+          \item Chuyển trạng thái: \texttt{PENDING} $\to$ \texttt{COOKING} $\to$ \texttt{READY}.
+          \item Gạt \textbf{Báo Hết Món} đẩy khóa thẻ món sang POS ($<1$\,s).
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+      \begin{block}{\fontsize{6.6}{8}\selectfont FR-04..11 --- Sơ đồ Bàn \& Gọi món POS (STAFF)}
+        \fontsize{6.3}{7.5}\selectfont
+        \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+          \item Sơ đồ 20 bàn (3 khu vực), mã màu kép chống mù màu.
+          \item Mở bàn \texttt{@Version}; gọi theo lượt (\texttt{batch\_no}), tìm không dấu.
+          \item Chuyển/gộp bàn ACID; hủy món theo Bảng quyết định RBAC.
+        \end{itemize}
+      \end{block}
+      \vspace{1pt}
+      \begin{block}{\fontsize{6.6}{8}\selectfont FR-16..18, FR-22 --- Thanh toán \& Báo cáo}
+        \fontsize{6.3}{7.5}\selectfont
+        \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+          \item Tiền mặt (tính tiền thừa) \& \textbf{VietQR động EMVCo}.
+          \item In phiếu nhiệt (\texttt{@media print}), tra cứu lịch sử hóa đơn.
+          \item Doanh thu theo ngày, tiền mặt/QR, Top 10 món \& \textbf{Audit Log}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{4pt}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[draw=HUSTGrey!60, fill=RmsBgLight, rounded corners=2.5pt, text width=0.96\textwidth, inner sep=4pt, font=\fontsize{6.2}{7.4}\selectfont] {
+        \textbf{\color{HUSTRed}Phạm vi ngoài đồ án (Won't-Have theo MoSCoW):}
+        Tích điểm thành viên (Loyalty), đa chi nhánh (Multi-tenant), quản lý kho nguyên liệu/NCC, và webhook tự động đối soát biến động số dư ngân hàng thật (thay bằng VietQR động đúng số tiền + thu ngân xác nhận ACID).
+      };
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Yêu cầu phi chức năng định lượng (\texttt{NFR-01..08})}{Toàn bộ 8 chỉ tiêu chất lượng đều có phép đo tự động và bằng chứng nghiệm thu thực tế}
+  \fontsize{6.5}{7.9}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{C{1.1cm} L{2.85cm} L{2.85cm} Y C{1.05cm}}
+    \toprule
+    \textbf{Mã} & \textbf{Thuộc tính chất lượng} & \textbf{Chỉ tiêu đề ra} & \textbf{Kết quả kiểm chứng thực tế} & \textbf{Đánh giá} \\
+    \midrule
+    \textbf{NFR-01} & Độ trễ đồng bộ KDS & $< 1.000$\,ms (p95) & STOMP \texttt{AFTER\_COMMIT} đạt \textbf{$< 200$\,ms} (\texttt{WebSocketStompLatencyTest}) & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-02} & Kiểm soát mở trùng bàn & $0$ đơn trùng đồng thời & 5 luồng \texttt{CountDownLatch}: đúng \textbf{1 $\times$ 200 OK}, \textbf{4 $\times$ 409 Conflict} & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-03} & Công thái học POS/KDS & $\le 3$ chạm, nút $\ge 44$\,px & Luồng gọi món $\le 3$ chạm, nút chính $\ge 48$\,px, KDS nền tối tương phản cao & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-04} & Phục hồi khi mất mạng & Tự kết nối \& đồng bộ lại & Heartbeat 10s/10s, auto-reconnect sau 3s, bảo toàn giỏ gọi món tạm & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-05} & Bảo mật \& Phân quyền & JWT + BCrypt + RBAC & HS256 Stateless, BCrypt strength 10, xác thực cả frame STOMP \texttt{CONNECT} & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-06} & Độ phủ kiểm thử tự động & Line $\ge 80\%$, Branch $\ge 75\%$ & Cổng \texttt{jacoco:check}: tầng \texttt{service} đạt \textbf{97.7\% / 90.8\%}, \texttt{domain} \textbf{100\%} & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-07} & Đóng gói triển khai & 1 lệnh Docker Compose & 3 container (\texttt{postgres}, \texttt{backend}, \texttt{frontend}) có \texttt{HEALTHCHECK} đầy đủ & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \textbf{NFR-08} & Độ tin cậy VietQR EMVCo & Khớp chuẩn CRC-16/CCITT & Vector \texttt{"123456789"}$\to$\texttt{29B1}; kiểm chứng đủ 3 mã mẫu trong \texttt{V2\_\_seed\_data.sql} & \rmsbadge{RmsGreen}{ĐẠT} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%% =============================================================================
+%% PHẦN 3: KIẾN TRÚC, THIẾT KẾ & CSDL
+%% =============================================================================
+\section[Kiến trúc \& Thiết kế]{Kiến trúc, Thiết kế \& CSDL}
+
+\begin{frame}{Kiến trúc Modular Monolith phân tầng \& Event-Driven}{Thiết kế tách lớp rõ rệt (\texttt{Boundary -- Control -- Entity}) kết hợp truyền tin bất đồng bộ nội bộ}
+  \begin{center}
+    \begin{tikzpicture}[
+      scale=0.92, transform shape,
+      layer/.style={draw=RmsBorder, fill=RmsBgLight, rounded corners=4pt, inner sep=6pt},
+      nodebox/.style={draw=HUSTRed!75, fill=white, rounded corners=2.5pt, minimum width=2.45cm, minimum height=0.82cm, align=center, font=\scriptsize\bfseries, text=HUSTBlack},
+      bebox/.style={draw=HUSTNavy!80, fill=white, rounded corners=2.5pt, minimum width=2.25cm, minimum height=0.78cm, align=center, font=\scriptsize, text=HUSTBlack},
+      dbbox/.style={cylinder, shape border rotate=90, draw=RmsGreen!90, fill=RmsGreen!10, aspect=0.22, minimum width=2.55cm, minimum height=1.3cm, align=center, font=\scriptsize\bfseries, text=HUSTBlack},
+      arr/.style={-{Stealth[length=4pt]}, thick, color=HUSTBlack!70},
+      wsarr/.style={-{Stealth[length=4pt]}, thick, dashed, color=HUSTRed}
+    ]
+      % Client Tier
+      \node[nodebox] (pos) {POS Phục vụ\\\scriptsize\normalfont(\texttt{FloorMap}, \texttt{OrderPad})};
+      \node[nodebox, fill=RmsSlate, text=white, draw=RmsSlate, below=0.35cm of pos] (kds) {KDS Nhà bếp\\\scriptsize\normalfont(Dark FIFO, Báo hết)};
+      \node[nodebox, below=0.35cm of kds] (adm) {Admin Portal\\\scriptsize\normalfont(Menu, Doanh thu, Audit)};
+
+      % Proxy Tier
+      \node[draw=RmsBlue, fill=RmsBlue!10, rounded corners=3pt, minimum width=1.6cm, minimum height=2.85cm, align=center, font=\scriptsize\bfseries, right=0.85cm of kds] (ng) {Nginx\\Reverse\\Proxy\\[4pt]\normalfont\tiny\texttt{:3000}\\\texttt{/api/v1/}\\\texttt{/ws}};
+
+      % Backend Tier
+      \node[bebox, right=0.9cm of ng, yshift=0.92cm] (ctrl) {\textbf{Controller / DTO}\\\tiny(REST \& JWT Filter)};
+      \node[bebox, below=0.28cm of ctrl] (svc) {\textbf{Service Layer}\\\tiny(ACID \texttt{@Transactional})};
+      \node[bebox, below=0.28cm of svc] (repo) {\textbf{JPA Repository}\\\tiny(Hibernate validate)};
+      \node[bebox, draw=HUSTRed, fill=HUSTRed!7, right=0.38cm of ctrl] (dom) {\textbf{Domain Core}\\\tiny State \& Strategy\\Patterns};
+      \node[bebox, draw=RmsAmber, fill=RmsAmber!12, below=0.4cm of dom] (evt) {\textbf{STOMP Broker}\\\tiny\texttt{AFTER\_COMMIT}\\Event Listener};
+
+      % DB Tier
+      \node[dbbox, right=0.75cm of evt, yshift=-0.45cm] (db) {PostgreSQL 16\\{\tiny\normalfont 10 bảng 3NF}\\{\tiny\normalfont Flyway V1 + V2}};
+
+      % Container backgrounds drawn behind nodes!
+      \begin{pgfonlayer}{background}
+        \node[layer, fit=(pos)(kds)(adm), label={[font=\scriptsize\bfseries, text=HUSTRed]above:Frontend (React 18 + TS)}] (fegrp) {};
+        \node[layer, fit=(ctrl)(svc)(repo)(dom)(evt), label={[font=\scriptsize\bfseries, text=HUSTNavy]above:Backend (Spring Boot 3.3.5 --- Java 17)}] (begrp) {};
+      \end{pgfonlayer}
+
+      % Arrows
+      \draw[arr] (pos.east) -- ++(0.3,0) |- (ng.west |- pos.east);
+      \draw[wsarr] (ng.west |- kds.east) -- (kds.east);
+      \draw[arr] (adm.east) -- ++(0.3,0) |- (ng.west |- adm.east);
+
+      \draw[arr] (ng.east |- ctrl.west) -- node[above, font=\tiny]{REST} (ctrl.west);
+      \draw[wsarr] (evt.south) -- ++(0,-0.75) -| (ng.south);
+      \node[font=\tiny\bfseries, text=HUSTRed, fill=white, inner sep=1pt] at ($(ng.south)+(1.85,-0.55)$) {WebSocket \texttt{/topic/**}};
+
+      \draw[arr] (ctrl) -- (svc);
+      \draw[arr] (svc) -- (repo);
+      \draw[arr] (svc.east) -- ++(0.18,0) |- (dom.west);
+      \draw[wsarr] (svc.east) -- (evt.west);
+      \draw[arr] (repo.east) -- (db.west |- repo.east);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{2pt}
+  \begin{center}
+    {\scriptsize \textbf{Điểm nhấn:} Tách sự kiện miền nội bộ (\texttt{ApplicationEventPublisher}) + \texttt{@TransactionalEventListener(AFTER\_COMMIT)} đảm bảo KDS \textbf{không bao giờ nhận ``đơn ma''} nếu giao dịch PostgreSQL bị rollback.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{4 Quyết định Kiến trúc (ADR) \& 3 Mẫu Thiết kế GoF}{Ánh xạ trực tiếp lý thuyết Chương 7\_1 (\textit{SOLID, High Cohesion -- Loose Coupling}) vào mã nguồn}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      {\footnotesize\textbf{4 bản ghi quyết định kiến trúc (\texttt{docs/03-design/adr/})}}\vspace{3pt}
+      \fontsize{6.6}{8.1}\selectfont
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \rmsbadge{HUSTNavy}{ADR-0001}\ \textbf{Modular Monolith vs. Microservices:}\\
+          Giữ giao dịch \textbf{ACID cục bộ} (mở/gộp bàn/thanh toán), triển khai nhẹ, phù hợp nhóm 5 SV trong 8 tuần.
+        \item \rmsbadge{HUSTRed}{ADR-0002}\ \textbf{STOMP WebSocket + AFTER\_COMMIT:}\\
+          Thay HTTP Polling bằng Pub/Sub hai chiều ($<200$\,ms), chỉ phát tin sau khi DB xác nhận commit.
+        \item \rmsbadge{RmsBlue}{ADR-0003}\ \textbf{Khóa lạc quan \texttt{@Version}:}\\
+          Không giữ lock khi xem sơ đồ bàn; triệt tiêu Deadlock khi gộp bàn bằng \textbf{Lock Ordering}.
+        \item \rmsbadge{RmsAmber}{ADR-0004}\ \textbf{VietQR EMVCo nội bộ:}\\
+          Tự đóng gói TLV + CRC16 không phụ thuộc API ngoài, chạy ổn định trong mạng LAN nội bộ.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.47\textwidth}
+      {\footnotesize\textbf{3 Mẫu thiết kế GoF áp dụng thực tế}}\vspace{3pt}
+      \begin{block}{\scriptsize 1. State Pattern (\texttt{domain.state})}
+        \fontsize{6.4}{7.8}\selectfont
+        \texttt{TableStateMachine} \& \texttt{OrderItemStateMachine} khóa chặt cung chuyển hợp lệ và kiểm tra quyền hủy món (\texttt{STAFF} bị chặn \texttt{403} khi \texttt{COOKING}).
+      \end{block}
+      \vspace{2pt}
+      \begin{block}{\scriptsize 2. Strategy Pattern (\texttt{domain.payment})}
+        \fontsize{6.4}{7.8}\selectfont
+        \texttt{PaymentService} nạp \texttt{List<PaymentStrategy>} qua Constructor Injection (\textbf{DIP}) vào \texttt{EnumMap} (\texttt{Cash} / \texttt{VietQR}), mở rộng không sửa mã lõi (\textbf{OCP}).
+      \end{block}
+      \vspace{2pt}
+      \begin{block}{\scriptsize 3. Observer / Pub-Sub (\texttt{event})}
+        \fontsize{6.4}{7.8}\selectfont
+        4 kênh STOMP (\texttt{/topic/tables}, \texttt{/kds/orders}, \texttt{/pos/notifications}, \texttt{/menu/availability}) tách rời Service khỏi lớp truyền thông.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Thiết kế CSDL Chuẩn hóa 3NF (10 Bảng PostgreSQL 16)}{Quản lý phiên bản lược đồ bằng Flyway (\texttt{V1\_\_init\_schema.sql}, \texttt{V2\_\_seed\_data.sql}) \& Hibernate \texttt{validate}}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      {\footnotesize\textbf{Phân nhóm 10 bảng 3NF (từ điển 6 cột trong SDD)}}\vspace{4pt}
+      \fontsize{6.3}{7.7}\selectfont
+      \setlength{\tabcolsep}{3.5pt}
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabularx}{\linewidth}{L{2.0cm} Y}
+        \toprule
+        \textbf{Nhóm nghiệp vụ} & \textbf{Các bảng vật lý} \\
+        \midrule
+        \textbf{Tài khoản \& Cấu hình} &
+          \texttt{users} (vai trò, BCrypt)\newline
+          \texttt{system\_settings} (BIN/STK VietQR) \\
+        \addlinespace[4pt]
+        \textbf{Mặt bằng \& Thực đơn} &
+          \texttt{areas} (3 khu vực)\newline
+          \texttt{dining\_tables} (20 bàn, \texttt{version})\newline
+          \texttt{categories} (5 danh mục)\newline
+          \texttt{menu\_items} (24 món, \texttt{deleted\_at}) \\
+        \addlinespace[4pt]
+        \textbf{Đơn hàng, Bếp \& Thanh toán} &
+          \texttt{orders} (\texttt{version}, \texttt{total\_amount})\newline
+          \texttt{order\_items} (\texttt{batch\_no}, \texttt{unit\_price})\newline
+          \texttt{payments} (\texttt{method}, \texttt{qr\_payload})\newline
+          \texttt{audit\_logs} (truy vết nhạy cảm) \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      {\footnotesize\textbf{5 cơ chế bảo vệ toàn vẹn dữ liệu}}\vspace{3pt}
+      \fontsize{6.4}{7.7}\selectfont
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Partial Unique Index:} Mỗi bàn chỉ có tối đa \textbf{01 đơn \texttt{OPEN}} ở mức PostgreSQL.
+        \item \textbf{Optimistic Locking (\texttt{@Version}):} Ngăn 2 nhân viên mở đè bàn trống; trả HTTP \texttt{409 Conflict}.
+        \item \textbf{Lock Ordering (Chống Deadlock):} Sắp xếp tăng dần ID bàn trước khi nạp trong \texttt{transferTable} \& \texttt{mergeTables}.
+        \item \textbf{Xóa mềm (\texttt{deleted\_at}):} Kết hợp \texttt{ON DELETE RESTRICT} giữ nguyên lịch sử đơn cũ.
+        \item \textbf{Price Snapshot (\texttt{unit\_price}):} Chụp cứng đơn giá lúc gọi; đổi giá không làm sai lệch doanh thu cũ.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================================
+%% PHẦN 4: XÂY DỰNG & GIAO DIỆN MINH HỌA
+%% =============================================================================
+\section[Xây dựng \& Demo]{Xây dựng \& Giao diện minh họa}
+
+\begin{frame}{Công nghệ triển khai \& Tái cấu trúc mã nguồn (Chương 8)}{Giữ kỷ luật \textit{Code Restructuring -- Zero Behavior Change} với 2 Pull Request độc lập}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\footnotesize\textbf{Ngăn xếp công nghệ sử dụng}}\vspace{3pt}
+      \fontsize{6.6}{8}\selectfont
+      \begin{tabularx}{\linewidth}{L{1.65cm} Y}
+        \toprule
+        \textbf{Tầng} & \textbf{Công nghệ / Phiên bản} \\
+        \midrule
+        \textbf{Backend} & Java 17 bytecode, Spring Boot 3.3.5 (Web, JPA, Security JWT, WebSocket STOMP, Actuator), Flyway, OpenAPI 3 \\
+        \addlinespace[3pt]
+        \textbf{Frontend} & React 18.3, TypeScript 5.6, Vite 5.4, TailwindCSS 3.4, \texttt{@stomp/stompjs}, \texttt{qrcode.react} \\
+        \addlinespace[3pt]
+        \textbf{CSDL} & PostgreSQL 16-alpine (10 bảng 3NF), H2 PostgreSQL-mode cho test nhanh \\
+        \addlinespace[3pt]
+        \textbf{QA / DevOps} & JUnit 5 + Mockito, JaCoCo 0.8.12, Vitest, GitHub Actions CI, Docker Compose \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      {\footnotesize\textbf{Bằng chứng tái cấu trúc Chương 8 (Issue \#7)}}\vspace{3pt}
+      \begin{block}{\scriptsize PR \#8 --- Backend: Extract Class}
+        \fontsize{6.4}{7.8}\selectfont
+        \textbf{Vấn đề:} \texttt{TableService} kiêm nhiệm múi giờ \& sinh mã \texttt{ORD-yyyyMMdd-XXXX} (\textit{Low Cohesion}).\\[1.5pt]
+        \textbf{Giải pháp:} Tách \texttt{OrderCodeGenerator} hỗ trợ tiêm \texttt{Clock}; thêm \texttt{OrderCodeGeneratorTest}.\\[2pt]
+        \rmsbadge{RmsGreen}{51/51 JUnit PASS} \ \rmsbadge{HUSTNavy}{CI 3/3 XANH}
+      \end{block}
+      \vspace{3pt}
+      \begin{block}{\scriptsize PR \#9 --- Frontend: Extract Custom Hook}
+        \fontsize{6.4}{7.8}\selectfont
+        \textbf{Vấn đề:} \texttt{OrderPadPage.tsx} (943 dòng) trộn đồng bộ STOMP với logic giỏ gọi món tạm.\\[1.5pt]
+        \textbf{Giải pháp:} Tách hook \texttt{usePosCart.ts} đóng gói giỏ (tối đa 99/dòng) \& ghi chú; thêm \texttt{usePosCart.test.ts}.\\[2pt]
+        \rmsbadge{RmsGreen}{14/14 Vitest PASS} \ \rmsbadge{HUSTNavy}{CI 3/3 XANH}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Minh họa 1 --- Sơ đồ bàn POS \& Gọi món $\le 3$ chạm}{Ảnh chụp thực tế từ phiên kiểm thử E2E trên hệ thống chạy Docker (\texttt{http://localhost:3000})}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \centering
+      \slideimg[4.2cm]{../screenshots/02_pos_floor_map.png}{\textbf{Hình 1:} Sơ đồ 20 bàn (3 khu vực), 4 màu + nhãn chữ kép.}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \centering
+      \slideimg[4.2cm]{../screenshots/03_pos_order_pad.png}{\textbf{Hình 2:} Màn hình gọi món $\le 3$ chạm, tìm không dấu \& ghi chú.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Minh họa 2 --- Màn hình Bếp KDS nền tối \& Báo Hết Món $<1$\,s}{Thiết kế độ tương phản cao chống lóa trong bếp nóng, đồng bộ khóa món tức thì sang POS}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \centering
+      \slideimg[4.2cm]{../screenshots/04_kds_board.png}{\textbf{Hình 3:} Bảng KDS sắp xếp FIFO, đồng hồ SLA \& chuông báo.}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \centering
+      \slideimg[4.2cm]{../screenshots/05_kds_out_of_stock.png}{\textbf{Hình 4:} Ngăn kéo \textbf{Báo Hết Món} phát sự kiện khóa món sang POS.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Minh họa 3 --- VietQR Động EMVCo \& Báo cáo Quản trị}{Tự điền đúng số tiền và nội dung chuyển khoản NAPAS 247; thống kê doanh thu tức thì}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \centering
+      \slideimg[4.2cm]{../screenshots/06_pos_vietqr_modal.png}{\textbf{Hình 5:} Hộp thoại VietQR động (\texttt{178.000\,₫}, CRC16 \texttt{E986}).}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \centering
+      \slideimg[4.2cm]{../screenshots/07_admin_dashboard.png}{\textbf{Hình 6:} Dashboard doanh thu, Top 10 món \& cấu hình BIN/STK.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================================
+%% PHẦN 5: KIỂM THỬ, BẢO TRÌ & ĐÓNG GÓI
+%% =============================================================================
+\section[Kiểm thử \& Bảo trì]{Kiểm thử, Bảo trì \& Đóng gói}
+
+\begin{frame}{Kiểm thử V\&V 4 mức \& Độ phủ Hộp trắng JaCoCo (\texttt{NFR-06})}{Kiểm thử chéo độc lập: \textbf{75 ca tự động PASS 100\%} (\texttt{61} JUnit 5 + \texttt{14} Vitest) \& \textbf{45 TCs} Hộp đen}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \textbf{\small Chiến lược V-Model 4 mức}\vspace{4pt}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Unit (JUnit 5 / Vitest):} State Machines, CRC16, EMVCo TLV, \texttt{OrderCodeGenerator}, 11 Service, \texttt{usePosCart}.
+        \item \textbf{Integration (\texttt{MockMvc} / STOMP):} JWT/RBAC, 5 luồng \texttt{@Version} đồng thời, gộp bàn ACID, độ trễ STOMP $<200$\,ms.
+        \item \textbf{System E2E (PostgreSQL 16 + Chrome):} Luồng 7 bước POS $\to$ KDS $\to$ Hết món $\to$ VietQR $\to$ Admin Audit.
+        \item \textbf{White-box CFG:} Tính $V(G)$ \& phủ đường cơ sở cho 3 hàm lõi (\texttt{openTable}: $V=6$; \texttt{validateTransition}: $V=9$; \texttt{confirmPayment}: $V=7$).
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.51\textwidth}
+      \textbf{\small Kết quả cổng cứng \texttt{jacoco:check} (\texttt{./mvnw verify})}\vspace{4pt}
+      \scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \renewcommand{\arraystretch}{1.28}
+      \begin{tabularx}{\linewidth}{Y C{1.55cm} C{1.65cm} C{1.05cm}}
+        \toprule
+        \textbf{Gói mã nguồn} & \textbf{Line Cov.} & \textbf{Branch Cov.} & \textbf{Cổng} \\
+        \midrule
+        \texttt{domain.state} & \textbf{100.0\%} & \textbf{100.0\%} & \rmsbadge{RmsGreen}{PASS} \\
+        \texttt{domain.payment} & \textbf{100.0\%} & \textbf{100.0\%} & \rmsbadge{RmsGreen}{PASS} \\
+        \texttt{service} (lõi) & \textbf{97.7\%} & \textbf{90.8\%} & \rmsbadge{RmsGreen}{PASS} \\
+        \texttt{service.mapper} & \textbf{100.0\%} & \textbf{90.0\%} & \rmsbadge{RmsGreen}{PASS} \\
+        \midrule
+        \textit{Ngưỡng bắt buộc} & $\ge 80.0\%$ & $\ge 75.0\%$ & \textbf{CI xanh} \\
+        \bottomrule
+      \end{tabularx}
+      \vspace{8pt}
+      \begin{block}{\scriptsize Kiểm thử Hộp đen (EP / BVA / Decision Table)}
+        \scriptsize
+        Kiểm tra biên tiền khách đưa (\texttt{null}, thiếu 1đ, vừa đủ, dư tiền), tổ hợp hủy món (\textit{Trạng thái $\times$ Vai trò $\times$ Lý do}), và kiểm tra checksum CRC16 cho toàn bộ 3 chuỗi VietQR mẫu trong \texttt{V2\_\_seed\_data.sql}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Bảo trì phần mềm (Chương 9) \& Đóng gói Docker 1-Click}{Ghi nhận đủ 4 hình thái bảo trì (12.5 giờ công) trong \texttt{MAINTENANCE\_LOG.md}}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \textbf{\small 4 hình thái bảo trì \& ca sửa lỗi tiêu biểu}\vspace{4pt}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item \rmsbadge{HUSTRed}{Tu chỉnh}\ \textbf{Lỗi \texttt{GET /api/v1/orders} trên PostgreSQL 16:}\\
+          Bị che khi test H2 (\texttt{? IS NULL} không rõ kiểu). Đã thay bằng \texttt{findOrderSummariesInWindow} dùng index \texttt{created\_at}.
+        \item \rmsbadge{RmsBlue}{Thích nghi}\ \textbf{Xung đột cổng \& đa kiến trúc:}\\
+          Tham số hóa \texttt{.env} (\texttt{POSTGRES\_PORT}, \texttt{SERVER\_PORT}); Docker Alpine chạy đa nền tảng \texttt{amd64}/\texttt{arm64}.
+        \item \rmsbadge{RmsAmber}{Hoàn thiện}\ \textbf{Khóa ngưỡng chất lượng \texttt{jacoco:check}:}\\
+          Nâng độ phủ tầng Service lên \textbf{97.7\% Line / 90.8\% Branch}.
+        \item \rmsbadge{RmsGreen}{Phòng ngừa}\ \textbf{2 PR tái cấu trúc (PR \#8, \#9):}\\
+          Tách \texttt{OrderCodeGenerator} \& \texttt{usePosCart}, chạy hồi quy 100\%.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      \textbf{\small Đóng gói Docker Compose 1 lệnh}\vspace{4pt}
+      \begin{block}{\scriptsize Khởi chạy toàn bộ 3 container \texttt{healthy}}
+        \ttfamily\tiny
+        cp .env.example .env\\
+        docker compose -p rms up -d --build --wait\\
+        \# Web POS/KDS/Admin: http://localhost:3000
+      \end{block}
+      \vspace{3pt}
+      {\footnotesize\textbf{5 tài khoản mẫu (\texttt{V2\_\_seed\_data.sql})}}\vspace{2pt}
+      \fontsize{6.2}{7.5}\selectfont
+      \setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabularx}{\linewidth}{L{1.4cm} L{2.4cm} Y}
+        \toprule
+        \textbf{Vai trò} & \textbf{Tài khoản} & \textbf{Màn hình} \\
+        \midrule
+        \texttt{ADMIN} & \texttt{admin / admin123} & \texttt{/admin/dashboard} \\
+        \texttt{STAFF} & \texttt{staff1, staff2 / staff123} & \texttt{/pos/tables} \\
+        \texttt{KITCHEN} & \texttt{kitchen1, kitchen2 / kitchen123} & \texttt{/kds} \\
+        \bottomrule
+      \end{tabularx}
+      \vspace{4pt}
+      {\tiny\textcolor{HUSTBlack!75}{Dữ liệu seed sẵn: 3 khu vực, 20 bàn, 5 danh mục, 24 món, 5 hóa đơn \texttt{PAID} (doanh thu \textbf{1.862.000\,₫}) với mã CRC16 hợp lệ.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================================
+%% PHẦN 6: KỊCH BẢN DEMO & KẾT LUẬN
+%% =============================================================================
+\section[Demo \& Kết luận]{Demo hệ thống \& Kết luận}
+
+\begin{frame}{Kịch bản Demo 5 phút \& Hướng phát triển}{Tổng kết kết quả bàn giao đồ án IT3180 --- Nhóm 1 (Release \texttt{v1.0.0})}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \textbf{\small 5 bước trình diễn xuyên suốt (Video \& Live Demo)}\vspace{4pt}
+      \scriptsize
+      \begin{enumerate}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Khởi chạy Docker:} \texttt{docker compose -p rms ps} xác nhận 3 dịch vụ \texttt{healthy} + Release \texttt{v1.0.0}.
+        \item \textbf{Song hành POS -- KDS:} Mở bàn \texttt{T1-01}, chọn món kèm ghi chú $\to$ KDS nổ thẻ FIFO tức thì kèm chuông báo.
+        \item \textbf{Khóa hết món \& Hủy món RBAC:} KDS gạt \emph{Hết món} khóa POS $<1$\,s; thử dùng \texttt{staff1} hủy món đang \texttt{COOKING} bị chặn \texttt{403}.
+        \item \textbf{Thanh toán VietQR động:} Quét trực tiếp mã QR bằng app ngân hàng tự điền đúng tiền \& nội dung đơn $\to$ dọn bàn về \texttt{AVAILABLE}.
+        \item \textbf{Quản trị \& Audit Log:} Xem doanh thu tăng ngay, Top 10 món \& vết kiểm toán \texttt{PAYMENT\_CONFIRMED}.
+      \end{enumerate}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      \begin{block}{\scriptsize Tổng kết kết quả đạt được}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item Hệ thống hoàn chỉnh 3 phân hệ (POS, KDS, Admin) chạy 1 lệnh Docker.
+          \item Đủ bộ hồ sơ CNPM chuẩn IEEE/HUST: PMP, SCM, SRS, SDD, STP, Maintenance Log \& Báo cáo 7 chương.
+          \item CI xanh 100\%, \textbf{75/75 test tự động PASS}.
+        \end{itemize}
+      \end{block}
+      \vspace{5pt}
+      \begin{alertblock}{\scriptsize Hướng phát triển mở rộng}
+        \fontsize{6.4}{7.7}\selectfont
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Bổ sung mã giảm giá (\texttt{VoucherDiscountStrategy}) \& tách hóa đơn lẻ.
+          \item Tích hợp webhook đối soát ngân hàng tự động khi triển khai thật.
+          \item Mở rộng quản lý kho nguyên liệu \& đa chi nhánh.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =============================================================================
+%% TRANG KẾT THÚC
+%% =============================================================================
+\begin{hustdarkframe}
+  \centering
+  \vspace*{0.18\paperheight}
+  {\Huge\bfseries\color{white} CẢM ƠN THẦY VÀ CÁC BẠN\\ĐÃ LẮNG NGHE!\par}
+  \vspace{1.2em}
+  {\large\bfseries\color{HUSTYellow} Q \& A\par}
+  \vspace{1.4em}
+  {\footnotesize\color{white!85} Mã nguồn \& Hồ sơ phát hành (\textbf{v1.0.0}):\\
+  \texttt{github.com/dangminhquandk/restaurant-management-system}\par}
+\end{hustdarkframe}
+
+\end{document}

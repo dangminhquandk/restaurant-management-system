@@ -84,6 +84,14 @@ Desktop.ini
 Slide/
 Tài liệu/
 docs/05-presentations/Restaurant Management System.pdf
+docs/05-presentations/slides/main.pdf
+docs/05-presentations/slides/*.aux
+docs/05-presentations/slides/*.log
+docs/05-presentations/slides/*.nav
+docs/05-presentations/slides/*.out
+docs/05-presentations/slides/*.snm
+docs/05-presentations/slides/*.toc
+docs/05-presentations/slides/*.vrb
 docs/06-*/
 .agents/
 *.bak
