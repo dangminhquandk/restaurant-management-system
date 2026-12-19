@@ -44,7 +44,7 @@ public class OrderController {
     }
 
     @GetMapping("/api/v1/orders/{id}")
-    @PreAuthorize("hasAnyRole('STAFF','KITCHEN','ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
     public OrderDto fetchOrderDetails(@PathVariable Long id) {
         return orderSvc.getOrderById(id);
     }
@@ -71,6 +71,15 @@ public class OrderController {
     @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
     public OrderDto signalWaitingPayment(@PathVariable Long id) {
         return orderSvc.requestPayment(id);
+    }
+
+    @PostMapping("/api/v1/orders/{id}/void")
+    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+    public OrderDto voidEmptyGuestOrder(
+            @PathVariable Long id,
+            @AuthenticationPrincipal RmsUserPrincipal actor
+    ) {
+        return orderSvc.voidEmptyOrder(id, actor);
     }
 }
 

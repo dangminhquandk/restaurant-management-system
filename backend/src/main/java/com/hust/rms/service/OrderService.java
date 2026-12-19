@@ -130,17 +130,25 @@ public class OrderService {
         }
 
         order.setTotalAmount(recalculateTotalAmount(order));
+        DiningTable table = order.getTable();
+        // SRS FSM #1: Khách gọi thêm món khi bàn đang chờ thanh toán -> mở lại OCCUPIED
+        if (table.getStatus() == TableStatus.WAITING_PAYMENT) {
+            tableStateMachine.validateTransition(table.getStatus(), TableStatus.OCCUPIED);
+            table.setStatus(TableStatus.OCCUPIED);
+            diningTableRepository.saveAndFlush(table);
+        }
         Order saved = orderRepository.saveAndFlush(order);
 
         List<OrderItemDto> addedDtos = newlyAdded.stream()
                 .map(DtoMapper::toOrderItemDto)
                 .toList();
+        eventPublisher.publishEvent(TableChangedEvent.updated(table.getId(), table.getStatus()));
         eventPublisher.publishEvent(new OrderItemsChangedEvent(
                 "ORDER_ITEMS_ADDED",
                 saved.getId(),
                 saved.getOrderCode(),
-                saved.getTable().getId(),
-                saved.getTable().getName(),
+                table.getId(),
+                table.getName(),
                 addedDtos,
                 Instant.now()
         ));
@@ -194,6 +202,7 @@ public class OrderService {
             );
         }
 
+        eventPublisher.publishEvent(TableChangedEvent.updated(saved.getTable().getId(), saved.getTable().getStatus()));
         eventPublisher.publishEvent(new OrderItemsChangedEvent(
                 "ITEM_CANCELLED",
                 saved.getId(),
@@ -213,6 +222,14 @@ public class OrderService {
         if (order.getStatus() != OrderStatus.OPEN) {
             throw new BadRequestException("ORDER_NOT_OPEN", "Chỉ có thể yêu cầu thanh toán cho đơn đang mở.");
         }
+        BigDecimal total = recalculateTotalAmount(order);
+        order.setTotalAmount(total);
+        if (total.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException(
+                    "EMPTY_ORDER_AMOUNT",
+                    "Đơn hàng chưa có món hợp lệ để yêu cầu thanh toán. Hãy thêm món hoặc hủy bàn trống."
+            );
+        }
 
         DiningTable table = order.getTable();
         if (table.getStatus() != TableStatus.WAITING_PAYMENT) {
@@ -223,6 +240,43 @@ public class OrderService {
 
         eventPublisher.publishEvent(TableChangedEvent.updated(table.getId(), TableStatus.WAITING_PAYMENT));
         return DtoMapper.toOrderDto(order);
+    }
+
+    @Transactional
+    public OrderDto voidEmptyOrder(Long orderId, RmsUserPrincipal actor) {
+        Order order = orderRepository.findDetailById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Không tìm thấy đơn hàng."));
+        if (order.getStatus() != OrderStatus.OPEN) {
+            throw new ConflictException("ORDER_NOT_OPEN", "Chỉ có thể hủy đơn hàng đang mở.");
+        }
+        boolean hasActiveItem = order.getItems().stream()
+                .anyMatch(item -> item.getStatus() != OrderItemStatus.CANCELLED);
+        if (hasActiveItem) {
+            throw new ConflictException(
+                    "ORDER_HAS_ACTIVE_ITEMS",
+                    "Chỉ có thể hủy bàn trống khi chưa gọi món hoặc toàn bộ món đã được hủy."
+            );
+        }
+
+        Instant now = Instant.now();
+        order.setStatus(OrderStatus.CANCELLED);
+        order.setTotalAmount(BigDecimal.ZERO);
+        order.setClosedAt(now);
+        Order saved = orderRepository.saveAndFlush(order);
+
+        DiningTable table = saved.getTable();
+        tableStateMachine.validateTransition(table.getStatus(), TableStatus.AVAILABLE);
+        table.setStatus(TableStatus.AVAILABLE);
+        diningTableRepository.saveAndFlush(table);
+
+        auditLogSvc.logCurrentActor(
+                "ORDER_VOIDED",
+                "ORDERS",
+                saved.getId(),
+                String.format("Hủy đơn trống %s và giải phóng bàn %s về AVAILABLE", saved.getOrderCode(), table.getName())
+        );
+        eventPublisher.publishEvent(TableChangedEvent.updated(table.getId(), TableStatus.AVAILABLE));
+        return DtoMapper.toOrderDto(saved);
     }
 
     public static BigDecimal recalculateTotalAmount(Order order) {

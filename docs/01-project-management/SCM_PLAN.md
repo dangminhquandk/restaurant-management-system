@@ -23,7 +23,7 @@ Theo `Bai 05` P18–22, không đưa toàn bộ mọi tệp tạm trên máy cá
 | **SCI-04** | Tài liệu QA & Bảo trì | `docs/04-testing-qa/STP_v1.0.md`, `MAINTENANCE_LOG.md` | Nghĩa | Gắn với mã `TC-XX` và `BUG-XX` |
 | **SCI-05** | Mã nguồn Backend | `backend/src/**`, `backend/pom.xml` | Quân, Tuấn Anh, Khôi | Package `com.hust.rms.*`, Google Java Style |
 | **SCI-06** | Mã nguồn Frontend | `frontend/src/**`, `frontend/package.json` | Hải, Tuấn Anh, Khôi | TypeScript strict, ESLint + Prettier |
-| **SCI-07** | Bộ kiểm thử tự động | `backend/src/test/**`, `frontend/src/**/*.test.tsx` | Toàn nhóm *(chéo tác giả)* | Đặt tên `*Test.java` / `*.test.tsx` |
+| **SCI-07** | Bộ kiểm thử tự động | `backend/src/test/**`, `frontend/src/**/*.test.{ts,tsx}` | Toàn nhóm *(chéo tác giả)* | Đặt tên `*Test.java` / `*.test.{ts,tsx}` |
 | **SCI-08** | Cấu hình Hạ tầng & CI | `docker-compose.yml`, `Dockerfile`, `.env.example`, `.github/**` | Tuấn Anh | Cấm commit file `.env` chứa secret thật |
 
 ---

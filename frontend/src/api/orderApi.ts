@@ -56,6 +56,11 @@ export const orderApi = {
     return data;
   },
 
+  async voidEmptyOrder(orderId: number): Promise<OrderDto> {
+    const { data } = await apiClient.post<OrderDto>(`/orders/${orderId}/void`);
+    return data;
+  },
+
   async previewVietQr(orderId: number): Promise<VietQrPreviewDto> {
     const { data } = await apiClient.post<VietQrPreviewDto>(
       `/orders/${orderId}/payments/vietqr-preview`

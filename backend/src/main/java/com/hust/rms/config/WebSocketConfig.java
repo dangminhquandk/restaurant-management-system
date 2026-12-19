@@ -22,6 +22,7 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
@@ -79,8 +80,24 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             @Override
             public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
                 StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-                if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
-                    authenticateStompConnect(accessor);
+                if (accessor != null && accessor.getCommand() != null) {
+                    switch (accessor.getCommand()) {
+                        case CONNECT -> authenticateStompConnect(accessor);
+                        case SUBSCRIBE -> {
+                            if (accessor.getUser() == null) {
+                                throw new AccessDeniedException("Phiên STOMP chưa được xác thực.");
+                            }
+                        }
+                        case SEND -> {
+                            String dest = accessor.getDestination();
+                            if (dest == null || dest.startsWith("/topic")) {
+                                throw new AccessDeniedException("Client không được phép phát trực tiếp tới kênh /topic.");
+                            }
+                        }
+                        default -> {
+                            // No extra checks for HEARTBEAT / DISCONNECT / UNSUBSCRIBE
+                        }
+                    }
                 }
                 return message;
             }
@@ -90,22 +107,23 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private void authenticateStompConnect(StompHeaderAccessor accessor) {
         String authHeader = accessor.getFirstNativeHeader(HttpHeaders.AUTHORIZATION);
         if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
-            return;
+            throw new AccessDeniedException("Yêu cầu JWT Bearer hợp lệ để thiết lập phiên STOMP.");
         }
         String token = authHeader.substring(BEARER_PREFIX.length()).trim();
         try {
             String username = jwtService.extractUsername(token);
-            Optional<User> userOpt = userRepository.findByUsername(username);
-            if (userOpt.isPresent() && Boolean.TRUE.equals(userOpt.get().getIsActive())) {
-                RmsUserPrincipal principal = RmsUserPrincipal.fromUser(userOpt.get());
-                accessor.setUser(new UsernamePasswordAuthenticationToken(
-                        principal,
-                        null,
-                        principal.getAuthorities()
-                ));
+            Optional<User> userOpt = userRepository.findByUsernameIgnoreCase(username);
+            if (userOpt.isEmpty() || !Boolean.TRUE.equals(userOpt.get().getIsActive())) {
+                throw new AccessDeniedException("Tài khoản STOMP không tồn tại hoặc đã bị khóa.");
             }
-        } catch (JwtException | IllegalArgumentException ignored) {
-            // Invalid STOMP token leaves session unauthenticated
+            RmsUserPrincipal principal = RmsUserPrincipal.fromUser(userOpt.get());
+            accessor.setUser(new UsernamePasswordAuthenticationToken(
+                    principal,
+                    null,
+                    principal.getAuthorities()
+            ));
+        } catch (JwtException | IllegalArgumentException ex) {
+            throw new AccessDeniedException("Token JWT STOMP không hợp lệ hoặc đã hết hạn.", ex);
         }
     }
 }

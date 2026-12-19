@@ -12,9 +12,11 @@ import {
 } from 'lucide-react';
 import { menuApi } from '../../api/menuApi';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { useStompSubscription } from '../../store/RealtimeContext';
 import { useToast } from '../../store/ToastContext';
 import type {
   CategoryDto,
+  MenuAvailabilityStompEvent,
   MenuItemDto,
   UpsertCategoryRequest,
   UpsertMenuItemRequest,
@@ -89,6 +91,17 @@ export function AdminMenuPage() {
   useEffect(() => {
     void loadCatalog();
   }, [loadCatalog]);
+
+  useStompSubscription<MenuAvailabilityStompEvent>('/topic/menu/availability', (event) => {
+    if (!event?.menuItemId) return;
+    setMenuItems((prev) =>
+      prev.map((item) =>
+        item.id === event.menuItemId
+          ? { ...item, isAvailable: event.isAvailable }
+          : item
+      )
+    );
+  });
 
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
@@ -254,6 +267,11 @@ export function AdminMenuPage() {
           prev
             .map((c) => (c.id === updated.id ? updated : c))
             .sort((a, b) => a.displayOrder - b.displayOrder)
+        );
+        setMenuItems((prev) =>
+          prev.map((m) =>
+            m.categoryId === updated.id ? { ...m, categoryName: updated.name } : m
+          )
         );
         showToast({ message: `Đã cập nhật danh mục "${updated.name}".`, variant: 'success' });
       } else {
@@ -655,7 +673,7 @@ export function AdminMenuPage() {
                   <input
                     type="number"
                     min={0}
-                    step={1000}
+                    step={1}
                     required
                     value={itemForm.price}
                     onChange={(e) =>

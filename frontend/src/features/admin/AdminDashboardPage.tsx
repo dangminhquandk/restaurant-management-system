@@ -433,37 +433,44 @@ export function AdminDashboardPage({ initialTab = 'ANALYTICS' }: AdminDashboardP
                 <span className="text-xs font-semibold text-stone-500">Đơn vị: VNĐ</span>
               </div>
 
-              {!report || report.dailySeries.length === 0 ? (
+              {!report || report.dailySeries.length === 0 || report.paidOrderCount === 0 ? (
                 <div className="py-16 text-center text-sm text-stone-500">
                   Chưa có phát sinh doanh thu trong khoảng ngày đã chọn.
                 </div>
               ) : (
-                <div className="mt-5 flex h-64 items-end gap-2.5 overflow-x-auto pb-2 pt-6">
+                <div className="mt-5 flex min-h-[268px] items-end gap-2.5 overflow-x-auto overflow-y-hidden pb-2 pt-4">
                   {report.dailySeries.map((point) => {
-                    const heightPct = Math.max(
-                      6,
-                      Math.round((point.revenue / maxDailyRevenue) * 100)
-                    );
+                    const hasRevenue = point.revenue > 0;
+                    const heightPct = hasRevenue
+                      ? Math.max(8, Math.round((point.revenue / maxDailyRevenue) * 100))
+                      : 0;
                     const shortDate = point.date.slice(5);
                     return (
                       <div
                         key={point.date}
-                        className="flex min-w-[56px] flex-1 flex-col items-center gap-1.5"
+                        className="flex min-w-[68px] flex-1 flex-col items-center gap-1.5"
                       >
-                        <span className="text-[10px] font-bold text-stone-700 tabular-nums">
-                          {point.revenue > 0 ? formatVnd(point.revenue) : '0 ₫'}
+                        <span className="whitespace-nowrap text-[10px] font-bold text-stone-700 tabular-nums">
+                          {hasRevenue ? formatVnd(point.revenue) : '0 ₫'}
                         </span>
                         <div className="flex h-44 w-full items-end justify-center rounded-xl bg-stone-100/80 p-1">
-                          <div
-                            style={{ height: `${heightPct}%` }}
-                            className="w-full rounded-lg bg-bistro transition-all hover:bg-bistro-hover"
-                            title={`${point.date}: ${formatVnd(point.revenue)} (${point.orderCount} đơn)`}
-                          />
+                          {hasRevenue ? (
+                            <div
+                              style={{ height: `${heightPct}%` }}
+                              className="w-full rounded-lg bg-bistro transition-all hover:bg-bistro-hover"
+                              title={`${point.date}: ${formatVnd(point.revenue)} (${point.orderCount} đơn)`}
+                            />
+                          ) : (
+                            <div
+                              className="h-[3px] w-full rounded-full bg-stone-200"
+                              title={`${point.date}: 0 ₫ (0 đơn)`}
+                            />
+                          )}
                         </div>
-                        <span className="text-xs font-extrabold text-stone-800 tabular-nums">
+                        <span className="whitespace-nowrap text-xs font-extrabold text-stone-800 tabular-nums">
                           {shortDate}
                         </span>
-                        <span className="text-[10px] font-medium text-stone-500 tabular-nums">
+                        <span className="whitespace-nowrap text-[10px] font-medium text-stone-500 tabular-nums">
                           {point.orderCount} đơn
                         </span>
                       </div>
@@ -721,10 +728,14 @@ export function AdminDashboardPage({ initialTab = 'ANALYTICS' }: AdminDashboardP
                           {formatDateTimeVi(log.createdAt)}
                         </td>
                         <td className="px-4 py-3.5">
-                          <div className="font-bold text-stone-900">{log.actorFullName}</div>
-                          <div className="font-mono text-xs text-stone-500">
-                            @{log.actorUsername}
+                          <div className="font-bold text-stone-900">
+                            {log.actorFullName || 'Hệ thống'}
                           </div>
+                          {log.actorUsername && (
+                            <div className="font-mono text-xs text-stone-500">
+                              @{log.actorUsername}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3.5">
                           <span className="rounded-md border border-stone-300 bg-stone-100 px-2 py-0.5 font-mono text-xs font-bold text-stone-800">

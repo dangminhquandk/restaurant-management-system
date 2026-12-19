@@ -4,6 +4,19 @@ Tất cả các thay đổi quan trọng và 5 mốc **Đường cơ sở (Basel
 
 ---
 
+## [1.1.0] — Pre-Demo Full-Repository Hardening & Docs Sync (IT3180 Scope)
+### Added
+- **Hủy bàn trống / đơn 0 đồng (`SRS UC-10 3a`):** Bổ sung endpoint `POST /api/v1/orders/{id}/void` (`STAFF`, `ADMIN`) và nút **Hủy bàn trống** trên `OrderPadPage.tsx`, đồng thời chặn `requestPayment` đối với đơn `0 ₫` (`400 EMPTY_ORDER_AMOUNT`) nhằm triệt tiêu bế tắc trạng thái bàn.
+- **Bộ Slide Bảo vệ BTL chuẩn HUST:** Thêm `docs/05-presentations/Slide_BTL_IT3180_Nhom1.pdf` và mã nguồn LaTeX (`docs/05-presentations/slides/main.tex`) dựng từ `HUST-Beamer-Theme` (tông Đỏ SoICT, 16:9).
+
+### Security & Fixed
+- **Siết chặt bảo mật WebSocket STOMP & RBAC:** Từ chối `CONNECT` thiếu/sai JWT, chặn `SUBSCRIBE` chưa xác thực và chặn client `SEND` trực tiếp lên `/topic/**` tại `WebSocketConfig`; giới hạn `GET /api/v1/orders/{id}` chỉ cho `STAFF`/`ADMIN`.
+- **Đồng bộ thời gian thực POS ↔ KDS ↔ FloorMap ↔ Admin:** Bổ sung sự kiện `ORDER_TABLE_TRANSFERRED`, `ORDER_PAID`, `ORDER_MERGED` và `TableChangedEvent` khi thêm/hủy món; tự chuyển `WAITING_PAYMENT -> OCCUPIED` khi gọi thêm món hoặc gộp bàn có món hoạt động (`SRS FSM #1`); thêm chốt kiểm tra `OPEN` sau `clearAutomatically` trong `mergeTables`; phát `/topic/menu/availability` khi sửa/xóa mềm món; chuyển đổi `http://`/`https://` sang `ws://`/`wss://` trong `resolveWsBrokerUrl()`.
+- **Sửa lỗi giao diện & dữ liệu:** Sửa biểu đồ doanh thu `AdminDashboardPage` không cắt nhãn/không tô cột cam cho ngày `0 ₫`; truyền động `restaurantName` vào `PrintableReceipt`; đăng nhập không phân biệt hoa thường; kiểm tra `@Digits(integer=12, fraction=0)`, `@NotNull` phần tử `items`, ASCII số tài khoản VietQR, xử lý `405`/`415`; bổ sung Security & Cache-Control headers trong `nginx.conf`.
+- **Đồng bộ số liệu toàn kho:** Cập nhật chính xác số liệu JaCoCo (`service`: **97.7% Line / 87.4% Branch**; `domain.state`, `domain.payment`, `service.mapper`: **100% / 100%**), `76` test tự động (`61` JUnit 5 + `15` Vitest), dọn 24 ảnh dư thừa trong `.docx` (giảm từ `8.32 MB` xuống `~2.1 MB`).
+
+---
+
 ## [1.0.0] — Baseline `BL-05` (Final Production Release — Sprint 4)
 ### Added
 - **Kiểm thử Hộp trắng & Cổng độ phủ cứng (`NFR-06`):** Cấu hình `jacoco:check` trong `backend/pom.xml` bắt buộc `LINE >= 80%` và `BRANCH >= 75%`; bổ sung các bộ kiểm thử phủ nhánh nâng độ phủ thực tế tầng `com.hust.rms.service` lên **97.7% Line / 90.8% Branch** và `domain.state`, `domain.payment` đạt **100.0% Line / 100.0% Branch** (`61` JUnit 5 tests + `14` Vitest tests = `75` tests tự động xanh 100%).

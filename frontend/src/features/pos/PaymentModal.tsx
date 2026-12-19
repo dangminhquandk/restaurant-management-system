@@ -82,7 +82,13 @@ export function PaymentModal({
       { label: '500.000 ₫', value: 500000 },
       { label: '1.000.000 ₫', value: 1000000 },
     ];
-    return candidates.filter((c, idx) => idx === 0 || c.value >= total);
+    const uniqueMap = new Map<number, { label: string; value: number }>();
+    for (const c of candidates) {
+      if ((uniqueMap.size === 0 || c.value >= total) && !uniqueMap.has(c.value)) {
+        uniqueMap.set(c.value, c);
+      }
+    }
+    return Array.from(uniqueMap.values());
   }, [order.totalAmount]);
 
   const changeAmount = Math.max(0, (Number(amountReceived) || 0) - order.totalAmount);
@@ -167,7 +173,10 @@ export function PaymentModal({
             type="button"
             role="tab"
             aria-selected={activeMethod === 'VIETQR'}
-            onClick={() => setActiveMethod('VIETQR')}
+            onClick={() => {
+              setConfirmError(null);
+              setActiveMethod('VIETQR');
+            }}
             className={`inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-extrabold transition ${
               activeMethod === 'VIETQR'
                 ? 'border-stone-900 bg-stone-900 text-white shadow-sm'
@@ -182,7 +191,10 @@ export function PaymentModal({
             type="button"
             role="tab"
             aria-selected={activeMethod === 'CASH'}
-            onClick={() => setActiveMethod('CASH')}
+            onClick={() => {
+              setConfirmError(null);
+              setActiveMethod('CASH');
+            }}
             className={`inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-extrabold transition ${
               activeMethod === 'CASH'
                 ? 'border-stone-900 bg-stone-900 text-white shadow-sm'

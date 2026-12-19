@@ -3,7 +3,7 @@
 > **Dự án:** Hệ thống Quản lý Nhà hàng Thực tế (*Restaurant Management System — RMS*)  
 > **Học phần:** IT3180 — Nhập môn Công nghệ Phần mềm (Chương 9: Đảm bảo Chất lượng & Kiểm thử Phần mềm)  
 > **Giảng viên hướng dẫn:** TS. Nguyễn Nhất Hải  
-> **Phiên bản Baseline:** `BL-05 (v1.0.0)` | **Chủ trì QA:** Bùi Đại Nghĩa (`202416302`)
+> **Phiên bản Baseline:** `BL-05 (v1.0.0 — Cập nhật kiểm chứng v1.1.0)` | **Chủ trì QA:** Bùi Đại Nghĩa (`202416302`)
 
 ---
 
@@ -20,8 +20,8 @@ flowchart LR
 
 | Mức kiểm thử | Công cụ & Môi trường | Đối tượng kiểm chứng trọng tâm | Số lượng thực thi | Kết quả |
 | :--- | :--- | :--- | :---: | :---: |
-| **1. Unit Testing** | JUnit 5, Mockito, AssertJ, Vitest, React Testing Library | `TableStateMachine`, `OrderItemStateMachine`, `Crc16Util`, `EmvCoVietQrBuilder`, `OrderCodeGenerator`, 11 lớp `*Service`, `usePosCart` | `55` tests (Backend) + `5` tests (Frontend) | **100% PASS** |
-| **2. Integration Testing** | `@SpringBootTest`, `MockMvc`, H2 PostgreSQL-mode + Flyway, `WebSocketStompClient`, Vitest UI | Phân quyền JWT/RBAC, chống mở trùng bàn 5 luồng `CountDownLatch`, chuyển/gộp bàn ACID, độ trễ STOMP `< 1000ms` | `6` suites (Backend) + `9` tests (Frontend) | **100% PASS** |
+| **1. Unit Testing** | JUnit 5, Mockito, AssertJ, Vitest, React Testing Library | `TableStateMachine`, `OrderItemStateMachine`, `Crc16Util`, `EmvCoVietQrBuilder`, `OrderCodeGenerator`, 12 lớp `*Service`, `usePosCart`, `resolveWsBrokerUrl` | `56` tests (Backend) + `6` tests (Frontend) | **100% PASS** |
+| **2. Integration Testing** | `@SpringBootTest`, `MockMvc`, H2 PostgreSQL-mode + Flyway, `WebSocketStompClient`, Vitest UI | Phân quyền JWT/RBAC, chống mở trùng bàn 5 luồng `CountDownLatch`, chuyển/gộp bàn ACID, độ trễ STOMP `< 1000ms` | `5` suites (Backend) + `9` tests (Frontend) | **100% PASS** |
 | **3. System E2E Testing** | `docker compose -p rms up` (`postgres:16` + `rms-backend` + `rms-frontend` Nginx) + Trình duyệt Chrome | Hành trình khép kín 7 bước trên `http://localhost:3000`: Mở bàn → Gọi món → Bếp nấu & Báo hết món → VietQR → Dọn bàn → Báo cáo Admin | `7` kịch bản E2E trực quan | **100% PASS** |
 | **4. Acceptance (V&V)** | Ma trận RTM (`SRS_v1.0.md`) & Cổng `jacoco:check` trên GitHub Actions CI | Nghiệm thu định lượng toàn bộ `FR-01..22` và `NFR-01..08` | `30/30` yêu cầu | **ĐẠT CHUẨN** |
 
@@ -29,7 +29,7 @@ flowchart LR
 
 ## 2. Kết quả Độ phủ Mã nguồn Thực tế (*JaCoCo Coverage Report* — `NFR-06`)
 
-Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](../../backend/pom.xml#L150-L180) ép buộc mọi bản dựng `./mvnw verify` trên GitHub Actions phải đạt tối thiểu **`LINE >= 80%`** và **`BRANCH >= 75%`** cho toàn bộ tầng dịch vụ và miền nghiệp vụ cốt lõi.
+Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](../../backend/pom.xml#L126-L181) ép buộc mọi bản dựng `./mvnw verify` trên GitHub Actions phải đạt tối thiểu **`LINE >= 80%`** và **`BRANCH >= 75%`** cho toàn bộ tầng dịch vụ và miền nghiệp vụ cốt lõi.
 
 ### 2.1 Tổng hợp Độ phủ theo Gói (*Package Summary*)
 
@@ -37,8 +37,8 @@ Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](../../backend/pom.xml#
 | :--- | :---: | :---: | :---: | :---: |
 | `com.hust.rms.domain.state` | `Line >= 80%`, `Branch >= 75%` | **100.0%** (`39 / 39`) | **100.0%** (`32 / 32`) | **PASS** |
 | `com.hust.rms.domain.payment` | `Line >= 80%`, `Branch >= 75%` | **100.0%** (`28 / 28`) | **100.0%** (`6 / 6`) | **PASS** |
-| `com.hust.rms.service` | `Line >= 80%`, `Branch >= 75%` | **97.7%** (`823 / 842`) | **90.8%** (`227 / 250`) | **PASS** |
-| `com.hust.rms.service.mapper` | *(Bổ trợ ánh xạ DTO)* | **100.0%** (`110 / 110`) | **90.0%** (`9 / 10`) | **PASS** |
+| `com.hust.rms.service` | `Line >= 80%`, `Branch >= 75%` | **97.7%** (`899 / 920`) | **87.4%** (`257 / 294`) | **PASS** |
+| `com.hust.rms.service.mapper` | *(Bổ trợ ánh xạ DTO)* | **100.0%** (`110 / 110`) | **100.0%** (`10 / 10`) | **PASS** |
 | `com.hust.rms.common.util` | *(CRC16, EMVCo TLV, Tiếng Việt)* | **92.4%** (`61 / 66`) | **65.8%** (`25 / 38`) | **PASS** |
 
 ### 2.2 Chi tiết Độ phủ từng Lớp Nghiệp vụ (*Class-Level Breakdown*)
@@ -56,19 +56,19 @@ Cổng kiểm soát cứng `jacoco:check` trong [pom.xml](../../backend/pom.xml#
 | `KdsService` | `32 / 32` | **100.0%** | `12 / 12` | **100.0%** |
 | `AuditLogService` | `19 / 19` | **100.0%** | `4 / 4` | **100.0%** |
 | `ReportService` | `75 / 75` | **100.0%** | `25 / 26` | **96.2%** |
-| `PaymentService` | `64 / 64` | **100.0%** | `13 / 14` | **92.9%** |
-| `OrderService` | `120 / 121` | **99.2%** | `37 / 40` | **92.5%** |
-| `TableService` | `200 / 216` | **92.6%** | `50 / 56` | **89.3%** |
-| `MenuService` | `71 / 71` | **100.0%** | `7 / 8` | **87.5%** |
+| `PaymentService` | `70 / 70` | **100.0%** | `13 / 14` | **92.9%** |
+| `OrderService` | `156 / 157` | **99.4%** | `54 / 60` | **90.0%** |
+| `TableService` | `222 / 240` | **92.5%** | `59 / 76` | **77.6%** |
+| `MenuService` | `80 / 80` | **100.0%** | `9 / 10` | **90.0%** |
 | `UserService` | `74 / 75` | **98.7%** | `29 / 34` | **85.3%** |
-| `SettingService` | `42 / 43` | **97.7%** | `14 / 20` | **70.0%** |
+| `SettingService` | `45 / 46` | **97.8%** | `16 / 22` | **72.7%** |
 
 ---
 
 ## 3. Thiết kế Kiểm thử Hộp trắng (*White-Box Testing & CFG* — `Bai 09` trang 13–27)
 
 ### 3.1 Hàm 1: `TableService.openTable(Long id, OpenTableRequest req, RmsUserPrincipal principal)`
-- **Tham chiếu mã nguồn:** [TableService.java](../../backend/src/main/java/com/hust/rms/service/TableService.java#L137-L172)
+- **Tham chiếu mã nguồn:** [TableService.java](../../backend/src/main/java/com/hust/rms/service/TableService.java#L138-L174)
 - **Số nút vị từ đơn ($P$):** `5` nút quyết định (`N1`: tìm bàn, `N2`: `status != AVAILABLE`, `N3`: `!Objects.equals(version, expectedVersion)`, `N4`: `existsByTableIdAndStatus(OPEN)`, `N5`: tìm nhân viên phục vụ).
 - **Độ phức tạp Cyclomatic McCabe:**
   $$V(G) = P + 1 = 5 + 1 = 6$$
@@ -108,7 +108,7 @@ flowchart TD
 flowchart TD
     S(["Start validateTransition"]) --> D1{"D1: target == CANCELLED?"}
     D1 -- "True" --> C1{"C1: current thuộc READY / SERVED / CANCELLED?"}
-    C1 -- "True" --> EC1(["Throw 409 CANNOT_CANCEL_ITEM"])
+    C1 -- "True" --> EC1(["Throw 400 CANNOT_CANCEL_ITEM"])
     C1 -- "False" --> C2{"C2: current == COOKING?"}
     C2 -- "False (PENDING)" --> OKC(["Hợp lệ: Cho phép hủy PENDING"])
     C2 -- "True" --> C3{"C3: actorRole == STAFF?"}
@@ -117,14 +117,14 @@ flowchart TD
     C4 -- "True" --> EC3(["Throw 400 CANCEL_REASON_REQUIRED"])
     C4 -- "False" --> OKC2(["Hợp lệ: Cho phép hủy COOKING kèm Audit"])
     D1 -- "False" --> SW{"SW: Kiểm tra cung tiến PENDING->COOKING->READY->SERVED"}
-    SW -- "Không khớp" --> ESW(["Throw 409 INVALID_ORDER_ITEM_TRANSITION"])
+    SW -- "Không khớp" --> ESW(["Throw 400 INVALID_ORDER_ITEM_TRANSITION"])
     SW -- "Khớp đúng bậc" --> OKS(["Hợp lệ: Cho phép cập nhật KDS/POS"])
 ```
 
 ---
 
 ### 3.3 Hàm 3: `PaymentService.confirmPayment(Long orderId, ConfirmPaymentRequest req, RmsUserPrincipal actor)`
-- **Tham chiếu mã nguồn:** [PaymentService.java](../../backend/src/main/java/com/hust/rms/service/PaymentService.java#L87-L143)
+- **Tham chiếu mã nguồn:** [PaymentService.java](../../backend/src/main/java/com/hust/rms/service/PaymentService.java#L88-L145)
 - **Số nút vị từ đơn ($P$):** `6` (`P1`: tìm đơn, `P2`: `status != OPEN`, `P3`: `paymentRepo.findByOrderId().isPresent()`, `P4`: `total <= 0`, `P5`: `strategy == null`, `P6`: tìm thu ngân) $\Rightarrow V(G) = 6 + 1 = 7$.
 
 ```mermaid
@@ -166,7 +166,7 @@ flowchart TD
 | **C1: Trạng thái món hiện tại** | `PENDING` | `COOKING` | `COOKING` | `COOKING` | `READY` / `SERVED` / `CANCELLED` |
 | **C2: Vai trò tác nhân (`Role`)** | `STAFF` hoặc `ADMIN` | `STAFF` | `ADMIN` / `KITCHEN` | `ADMIN` / `KITCHEN` | Bất kỳ |
 | **C3: Lý do hủy (`reason`)** | Tùy chọn | Bất kỳ | Trống / Khoảng trắng | Có nội dung hợp lệ | Bất kỳ |
-| **A1: Kết quả HTTP / Trạng thái** | **`200 OK`** (`CANCELLED`) | **`403 Forbidden`** | **`400 Bad Request`** | **`200 OK`** (`CANCELLED`) | **`409 Conflict`** |
+| **A1: Kết quả HTTP / Trạng thái** | **`200 OK`** (`CANCELLED`) | **`403 Forbidden`** | **`400 Bad Request`** | **`200 OK`** (`CANCELLED`) | **`400 Bad Request`** |
 | **A2: Tính lại `totalAmount` hóa đơn** | Có | Không | Không | Có | Không |
 | **A3: Ghi vết bắt buộc vào `AUDIT_LOGS`** | Không | Không | Không | **Có** (`ORDER_ITEM_CANCELLED_COOKING`) | Không |
 
@@ -174,10 +174,10 @@ flowchart TD
 
 | Trạng thái hiện tại \ Đích | `AVAILABLE` | `OCCUPIED` | `WAITING_PAYMENT` | `CLEANING` |
 | :--- | :---: | :---: | :---: | :---: |
-| **`AVAILABLE`** | `409` *(Cung cấm)* | **Hợp lệ** *(Mở bàn / Gộp vào bàn trống)* | `409` *(Cung cấm)* | `409` *(Cung cấm)* |
-| **`OCCUPIED`** | **Hợp lệ** *(Chuyển/Gộp giải phóng bàn nguồn)* | `409` *(Chặn mở trùng)* | **Hợp lệ** *(Yêu cầu thanh toán)* | **Hợp lệ** *(Thanh toán nhanh chốt đơn)* |
+| **`AVAILABLE`** | `400` *(Cung cấm)* | **Hợp lệ** *(Mở bàn / Gộp vào bàn trống)* | `400` *(Cung cấm)* | `400` *(Cung cấm)* |
+| **`OCCUPIED`** | **Hợp lệ** *(Chuyển/Gộp/Hủy bàn trống giải phóng bàn nguồn)* | `409` *(Chặn mở trùng tại `TableService.openTable`)* | **Hợp lệ** *(Yêu cầu thanh toán)* | **Hợp lệ** *(Thanh toán nhanh chốt đơn)* |
 | **`WAITING_PAYMENT`** | **Hợp lệ** *(Giải phóng khi gộp)* | **Hợp lệ** *(Khách gọi thêm món)* | *Idempotent* | **Hợp lệ** *(Xác nhận đã thu tiền)* |
-| **`CLEANING`** | **Hợp lệ** *(Xác nhận dọn bàn xong)* | `409` *(Chặn đón khách khi chưa dọn)* | `409` *(Cung cấm)* | `409` *(Cung cấm)* |
+| **`CLEANING`** | **Hợp lệ** *(Xác nhận dọn bàn xong)* | `409 / 400` *(Chặn mở bàn khi chưa dọn)* | `400` *(Cung cấm)* | `400` *(Cung cấm)* |
 
 ---
 
@@ -210,7 +210,7 @@ flowchart TD
 | **TC-23** | Decision Table R2 | `STAFF` cố tình hủy món bếp đang `COOKING` | `403 Forbidden` (`STAFF_CANNOT_CANCEL_COOKING_ITEM`) | `RealtimeOperationsPaymentReportIntegrationTest` | **PASS** |
 | **TC-24** | Decision Table R3 | `ADMIN` hủy món đang `COOKING` nhưng để trống lý do | `400 Bad Request` (`CANCEL_REASON_REQUIRED`) | `StateMachineWhiteBoxTest` | **PASS** |
 | **TC-25** | Decision Table R4 | `ADMIN` hủy món đang `COOKING` kèm lý do `"Khách dị ứng đậu phộng"` | `200 OK`, trừ tổng tiền & ghi vết `AUDIT_LOGS` | `RealtimeOperationsPaymentReportIntegrationTest` | **PASS** |
-| **TC-26** | Decision Table R5 | Thử hủy món đã `READY` hoặc `SERVED` | `409 Conflict` (`CANNOT_CANCEL_ITEM`) | `StateMachineWhiteBoxTest` | **PASS** |
+| **TC-26** | Decision Table R5 | Thử hủy món đã `READY` hoặc `SERVED` | `400 Bad Request` (`CANNOT_CANCEL_ITEM`) | `StateMachineWhiteBoxTest` | **PASS** |
 | **TC-27** | State Transition | Quét vét cạn toàn bộ 16 tổ hợp chuyển trạng thái của `TableStateMachine` | Chỉ cho phép các cung hợp lệ, chặn 100% cung cấm | `StateMachineWhiteBoxTest` | **PASS** |
 | **TC-28** | Table Transfer | Chuyển đơn từ bàn đang phục vụ sang bàn trống khác | Bàn nguồn về `AVAILABLE`, bàn đích lên `OCCUPIED`, giữ nguyên mã đơn | `RealtimeOperationsPaymentReportIntegrationTest` | **PASS** |
 | **TC-29** | Table Merge ACID | Gộp nhiều bàn nguồn vào bàn đích (cả đích `OCCUPIED` và đích `AVAILABLE`) | Chuyển toàn bộ dòng món khác `CANCELLED`, đóng đơn nguồn, cộng tổng đúng | `RealtimeOperationsPaymentReportIntegrationTest` & `TableAndOrderBranchUnitTest` | **PASS** |
@@ -233,8 +233,8 @@ flowchart TD
 
 ---
 
-## 6. Kết luận Nghiệm thu Chất lượng (`BL-05: v1.0.0`)
+## 6. Kết luận Nghiệm thu Chất lượng (`BL-05: v1.0.0 — Bảo trì xác nhận v1.1.0`)
 
-1. **Độ phủ kiểm thử hộp trắng:** Đạt **97.7% Line / 90.8% Branch** trên `com.hust.rms.service` và **100.0% Line / 100.0% Branch** trên `com.hust.rms.domain.state` & `com.hust.rms.domain.payment` — vượt xa ngưỡng cam kết `80% / 75%` của `NFR-06`.
+1. **Độ phủ kiểm thử hộp trắng:** Đạt **97.7% Line / 87.4% Branch** trên `com.hust.rms.service` và **100.0% Line / 100.0% Branch** trên `com.hust.rms.domain.state`, `com.hust.rms.domain.payment` & `com.hust.rms.service.mapper` — vượt xa ngưỡng cam kết `80% / 75%` của `NFR-06`.
 2. **Độ ổn định tích hợp & thời gian thực:** Đã chứng minh tự động khả năng chống mở trùng bàn đồng thời (`@Version`) và độ trễ đẩy tin STOMP `< 1 giây` (`NFR-01`, `NFR-02`).
 3. **Sẵn sàng bàn giao sản xuất:** Toàn bộ hệ thống đóng gói gọn trong 3 container chuẩn hóa, tự động chạy migration `V1__init_schema.sql` + `V2__seed_data.sql` và sẵn sàng phục vụ bảo vệ đồ án cuối kỳ.

@@ -230,8 +230,24 @@ public class TableService {
                         savedOrder.getOrderCode(), srcTable.getName(), savedDst.getName())
         );
 
+        Instant now = Instant.now();
+        List<OrderItemDto> activeKdsDtos = savedOrder.getItems().stream()
+                .filter(i -> i.getStatus() == OrderItemStatus.PENDING
+                        || i.getStatus() == OrderItemStatus.COOKING
+                        || i.getStatus() == OrderItemStatus.READY)
+                .map(DtoMapper::toOrderItemDto)
+                .toList();
         eventPublisher.publishEvent(TableChangedEvent.updated(srcTable.getId(), TableStatus.AVAILABLE));
         eventPublisher.publishEvent(TableChangedEvent.updated(savedDst.getId(), TableStatus.OCCUPIED));
+        eventPublisher.publishEvent(new OrderItemsChangedEvent(
+                "ORDER_TABLE_TRANSFERRED",
+                savedOrder.getId(),
+                savedOrder.getOrderCode(),
+                savedDst.getId(),
+                savedDst.getName(),
+                activeKdsDtos,
+                now
+        ));
         return DtoMapper.toOrderDto(savedOrder);
     }
 
@@ -320,6 +336,14 @@ public class TableService {
             }
         }
 
+        // SRS FSM #1: Gộp thêm món từ bàn khác vào bàn đang WAITING_PAYMENT -> mở lại OCCUPIED
+        if (dstTable.getStatus() == TableStatus.WAITING_PAYMENT && !movedItemIds.isEmpty()) {
+            tableStateMachine.validateTransition(dstTable.getStatus(), TableStatus.OCCUPIED);
+            dstTable.setStatus(TableStatus.OCCUPIED);
+            dstTable = diningTableRepository.saveAndFlush(dstTable);
+            finalDstTableStatus = dstTable.getStatus();
+        }
+
         Instant now = Instant.now();
         for (Order sOrder : srcOrders) {
             sOrder.setStatus(OrderStatus.CANCELLED);
@@ -340,6 +364,9 @@ public class TableService {
 
         Order reloadedDst = orderRepository.findDetailById(dstOrderId)
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Không tìm thấy đơn đích sau khi gộp."));
+        if (reloadedDst.getStatus() != OrderStatus.OPEN) {
+            throw new ConflictException("ORDER_NOT_OPEN", "Đơn đích đã đóng trong lúc gộp bàn, vui lòng thử lại.");
+        }
         reloadedDst.setTotalAmount(OrderService.recalculateTotalAmount(reloadedDst));
         Order savedDstOrder = orderRepository.saveAndFlush(reloadedDst);
 
@@ -365,8 +392,12 @@ public class TableService {
                 .filter(i -> movedIdSet.contains(i.getId()))
                 .map(DtoMapper::toOrderItemDto)
                 .toList();
+        boolean hasActiveKdsItem = movedDtos.stream()
+                .anyMatch(i -> i.status() == OrderItemStatus.PENDING
+                        || i.status() == OrderItemStatus.COOKING
+                        || i.status() == OrderItemStatus.READY);
         eventPublisher.publishEvent(new OrderItemsChangedEvent(
-                "ORDER_ITEMS_ADDED",
+                hasActiveKdsItem ? "ORDER_ITEMS_ADDED" : "ORDER_MERGED",
                 savedDstOrder.getId(),
                 savedDstOrder.getOrderCode(),
                 savedDstOrder.getTable().getId(),

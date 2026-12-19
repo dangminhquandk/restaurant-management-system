@@ -39,7 +39,7 @@ class AuthUserAndSettingBranchUnitTest {
         JwtService jwtSvc = mock(JwtService.class);
         AuthService authSvc = new AuthService(userRepo, encoder, jwtSvc);
 
-        when(userRepo.findByUsername("ghost")).thenReturn(Optional.empty());
+        when(userRepo.findByUsernameIgnoreCase("ghost")).thenReturn(Optional.empty());
         assertThatThrownBy(() -> authSvc.login(new LoginRequest("ghost", "123456")))
                 .isInstanceOf(UnauthorizedException.class);
 
@@ -51,7 +51,7 @@ class AuthUserAndSettingBranchUnitTest {
         staff.setRole(Role.STAFF);
         staff.setIsActive(false);
 
-        when(userRepo.findByUsername("staff1")).thenReturn(Optional.of(staff));
+        when(userRepo.findByUsernameIgnoreCase("staff1")).thenReturn(Optional.of(staff));
         assertThatThrownBy(() -> authSvc.login(new LoginRequest(" staff1 ", "staff123")))
                 .isInstanceOf(UnauthorizedException.class);
 
@@ -173,6 +173,9 @@ class AuthUserAndSettingBranchUnitTest {
                 .isInstanceOf(BadRequestException.class);
         assertThatThrownBy(() -> settingSvc.updateSettings(
                 new SystemSettingsDto("   ", "970436", "123", "TEN")))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> settingSvc.updateSettings(
+                new SystemSettingsDto("Quán", "970436", "123-ABC-Đ", "TEN")))
                 .isInstanceOf(BadRequestException.class);
 
         SystemSetting existingBin = new SystemSetting();
