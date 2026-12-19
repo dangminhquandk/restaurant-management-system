@@ -1,7 +1,7 @@
-# HỒ SƠ ĐẢM BẢO CHẤT LƯỢNG, KIỂM THỬ & BẢO TRÌ PHẦN MỀM (QA — BL-05: v1.0.0)
+# HỒ SƠ ĐẢM BẢO CHẤT LƯỢNG, KIỂM THỬ & BẢO TRÌ PHẦN MỀM (QA — BL-05: v1.0.0 -> v1.1.0)
 
 > **Học phần:** IT3180 — Chương 8 (Xây dựng & Tái cấu trúc Mã nguồn) & Chương 9 (Đảm bảo Chất lượng & Bảo trì)  
-> **Mốc Baseline bàn giao:** `BL-05 (v1.0.0)` — Đã nghiệm thu tự động trên CI & Docker E2E  
+> **Mốc Baseline bàn giao:** `BL-05 (v1.0.0 — Cập nhật kiểm chứng v1.1.0)` — Đã nghiệm thu tự động trên CI & PostgreSQL 16  
 > **Chủ trì:** Bùi Đại Nghĩa *(Phụ trách kiểm thử)* — Tuân thủ nguyên tắc kiểm thử chéo độc lập với tác giả viết module (`Bai 09` trang 11).
 
 ---
@@ -14,7 +14,8 @@
    - **Số liệu độ phủ JaCoCo thực tế (`jacoco:check` enforced):**
      - `com.hust.rms.domain.state`: **100.0% Line (`39/39`)**, **100.0% Branch (`32/32`)**
      - `com.hust.rms.domain.payment`: **100.0% Line (`28/28`)**, **100.0% Branch (`6/6`)**
-     - `com.hust.rms.service`: **97.7% Line (`823/842`)**, **90.8% Branch (`227/250`)**
+     - `com.hust.rms.service`: **97.7% Line (`899/920`)**, **87.4% Branch (`257/294`)**
+     - `com.hust.rms.service.mapper`: **100.0% Line (`110/110`)**, **100.0% Branch (`10/10`)**
    - **Kiểm thử Hộp đen (`Bai 09` P28–35):** Phân vùng tương đương (EP), Giá trị biên (BVA), Bảng quyết định (Decision Table) và Kiểm thử chuyển đổi trạng thái (State Transition) với **45 ca kiểm thử thực thi đạt `100% PASS`**.
 
 2. **[MAINTENANCE_LOG.md](MAINTENANCE_LOG.md) — Kế hoạch Bảo trì & Biểu Quản lý Bảo trì (`Bai 09` P41–52):**

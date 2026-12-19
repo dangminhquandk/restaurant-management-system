@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { adminApi } from '../../api/adminApi';
 import { kdsApi } from '../../api/kdsApi';
 import { menuApi } from '../../api/menuApi';
 import { orderApi } from '../../api/orderApi';
@@ -31,6 +32,7 @@ import type {
   OrderItemDto,
   PaymentDto,
   PosNotificationStompEvent,
+  TableStompEvent,
 } from '../../types/api';
 import { parseApiError } from '../../utils/errors';
 import { formatVnd, matchesViSearch } from '../../utils/format';
@@ -87,6 +89,11 @@ export function OrderPadPage() {
   // Payment modal & completed payment receipt state
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [completedPayment, setCompletedPayment] = useState<PaymentDto | null>(null);
+  const [restaurantName, setRestaurantName] = useState('Nhà Hàng Bách Khoa Bistro');
+
+  // Void empty table state (SRS UC-10 3a)
+  const [voidDialogOpen, setVoidDialogOpen] = useState(false);
+  const [voidLoading, setVoidLoading] = useState(false);
 
   const loadOrderAndMenu = useCallback(
     async (silent = false) => {
@@ -125,6 +132,23 @@ export function OrderPadPage() {
   useEffect(() => {
     void loadOrderAndMenu(false);
   }, [loadOrderAndMenu]);
+
+  useEffect(() => {
+    let active = true;
+    adminApi
+      .getSettings()
+      .then((settings) => {
+        if (active && settings?.restaurantName) {
+          setRestaurantName(settings.restaurantName);
+        }
+      })
+      .catch(() => {
+        // Fallback default restaurant name
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const refreshActiveOrderOnly = useCallback(async () => {
     if (!order?.id) return;
@@ -184,8 +208,25 @@ export function OrderPadPage() {
     }
   });
 
+  useStompSubscription<TableStompEvent>('/topic/tables', (event) => {
+    if (!event || event.tableId !== numericTableId) return;
+    if (event.status === 'AVAILABLE' || event.status === 'CLEANING') {
+      void refreshActiveOrderOnly();
+    } else {
+      void loadOrderAndMenu(true);
+    }
+  });
+
+  const activeCategoryIds = useMemo(
+    () => new Set(categories.map((c) => c.id)),
+    [categories]
+  );
+
   const filteredMenuItems = useMemo(() => {
     return menuItems.filter((item) => {
+      if (activeCategoryIds.size > 0 && !activeCategoryIds.has(item.categoryId)) {
+        return false;
+      }
       if (selectedCategoryId !== 'ALL' && item.categoryId !== selectedCategoryId) {
         return false;
       }
@@ -197,7 +238,7 @@ export function OrderPadPage() {
       }
       return true;
     });
-  }, [menuItems, selectedCategoryId, searchQuery]);
+  }, [menuItems, activeCategoryIds, selectedCategoryId, searchQuery]);
 
   const menuAvailabilityMap = useMemo(() => {
     const map = new Map<number, boolean>();
@@ -361,8 +402,35 @@ export function OrderPadPage() {
     );
   }
 
-  const hasPayableItems =
-    order.totalAmount > 0 && order.items.some((i) => i.status !== 'CANCELLED');
+  const hasActiveSentItems = order.items.some((i) => i.status !== 'CANCELLED');
+  const hasPayableItems = order.totalAmount > 0 && hasActiveSentItems;
+  const isOrderClosed = order.status !== 'OPEN' || Boolean(completedPayment);
+  const effectivePayment = completedPayment ?? order.payment;
+  const canVoidEmptyOrder =
+    order.status === 'OPEN' && !hasActiveSentItems && cart.length === 0;
+
+  const handleConfirmVoidEmptyOrder = async () => {
+    setVoidLoading(true);
+    try {
+      await orderApi.voidEmptyOrder(order.id);
+      setVoidDialogOpen(false);
+      showToast({
+        title: `Đã hủy bàn trống ${order.tableName}`,
+        message: 'Bàn đã được giải phóng về trạng thái sẵn sàng đón khách.',
+        variant: 'success',
+      });
+      navigate('/pos/tables', { replace: true });
+    } catch (error) {
+      const parsed = parseApiError(error, 'Không thể hủy bàn trống.');
+      showToast({
+        title: 'Hủy bàn trống thất bại',
+        message: parsed.message,
+        variant: 'error',
+      });
+    } finally {
+      setVoidLoading(false);
+    }
+  };
 
   return (
     <>
@@ -452,21 +520,24 @@ export function OrderPadPage() {
           {filteredMenuItems.length === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-300 py-12 text-center">
               <p className="text-sm font-bold text-stone-700">
-                Không tìm thấy món ăn phù hợp từ khóa &ldquo;{searchQuery}&rdquo;.
+                {searchQuery.trim()
+                  ? `Không tìm thấy món ăn phù hợp từ khóa "${searchQuery}".`
+                  : 'Danh mục này hiện chưa có món ăn.'}
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filteredMenuItems.map((item) => {
                 const qtyInCart = cartQtyByMenuId.get(item.id) ?? 0;
+                const isCardDisabled = !item.isAvailable || isOrderClosed;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    disabled={!item.isAvailable}
+                    disabled={isCardDisabled}
                     onClick={() => handleTapMenuItem(item)}
                     className={`group relative flex min-h-[120px] flex-col justify-between rounded-2xl border p-4 text-left transition ${
-                      !item.isAvailable
+                      isCardDisabled
                         ? 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
                         : qtyInCart > 0
                           ? 'border-bistro bg-orange-50/40 ring-1 ring-bistro shadow-sm'
@@ -538,9 +609,10 @@ export function OrderPadPage() {
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
+                  disabled={!hasActiveSentItems}
                   onClick={handlePrint}
                   aria-label="In phiếu tạm tính"
-                  className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 text-xs font-bold text-stone-700 hover:bg-stone-50"
+                  className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 text-xs font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">In tạm tính</span>
@@ -777,10 +849,18 @@ export function OrderPadPage() {
               </div>
             </div>
 
-            {completedPayment ? (
+            {isOrderClosed ? (
               <div className="space-y-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                 <p className="text-sm font-extrabold text-emerald-900">
-                  Hóa đơn đã thanh toán thành công ({completedPayment.method})!
+                  {order.status === 'CANCELLED'
+                    ? 'Đơn hàng đã được hủy.'
+                    : `Hóa đơn đã thanh toán thành công (${
+                        effectivePayment?.method === 'VIETQR'
+                          ? 'VietQR NAPAS'
+                          : effectivePayment?.method === 'CASH'
+                            ? 'Tiền mặt'
+                            : 'Đã chốt'
+                      })!`}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -807,7 +887,7 @@ export function OrderPadPage() {
                   disabled={cart.length === 0 || submittingBatch}
                   onClick={() => void handleSendBatchToKitchen()}
                   className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-bistro px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-bistro-hover disabled:opacity-50 ${
-                    hasPayableItems ? '' : 'sm:col-span-2'
+                    hasPayableItems || canVoidEmptyOrder ? '' : 'sm:col-span-2'
                   }`}
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
@@ -828,6 +908,17 @@ export function OrderPadPage() {
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
                     <span>Thanh toán</span>
+                  </button>
+                )}
+
+                {canVoidEmptyOrder && (
+                  <button
+                    type="button"
+                    onClick={() => setVoidDialogOpen(true)}
+                    className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 text-sm font-extrabold text-rose-800 transition hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <span>Hủy bàn trống</span>
                   </button>
                 )}
               </div>
@@ -861,6 +952,17 @@ export function OrderPadPage() {
           </label>
         </ConfirmDialog>
 
+        {/* Void Empty Table Confirmation Modal (SRS UC-10 3a) */}
+        <ConfirmDialog
+          open={voidDialogOpen}
+          title={`Hủy bàn trống ${order.tableName}?`}
+          description={`Đơn hàng ${order.orderCode} chưa có món hợp lệ. Xác nhận hủy sẽ đóng đơn và trả bàn ${order.tableName} về trạng thái trống.`}
+          confirmLabel="Xác nhận hủy bàn"
+          loading={voidLoading}
+          onConfirm={() => void handleConfirmVoidEmptyOrder()}
+          onCancel={() => setVoidDialogOpen(false)}
+        />
+
         {/* Table Transfer & Merge Modal */}
         <TableTransferMergeModal
           open={transferMergeOpen}
@@ -869,6 +971,7 @@ export function OrderPadPage() {
           onClose={() => setTransferMergeOpen(false)}
           onOrderTransferred={(movedOrder) => {
             setTransferMergeOpen(false);
+            setOrder(movedOrder);
             navigate(`/pos/orders/${movedOrder.tableId}`, {
               replace: true,
               state: { prefetchedOrder: movedOrder },
@@ -897,7 +1000,11 @@ export function OrderPadPage() {
       </div>
 
       {/* Print-Only Receipt Layout (@media print) */}
-      <PrintableReceipt order={order} payment={completedPayment} />
+      <PrintableReceipt
+        order={order}
+        payment={effectivePayment}
+        restaurantName={restaurantName}
+      />
     </>
   );
 }

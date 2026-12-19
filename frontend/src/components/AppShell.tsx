@@ -139,7 +139,7 @@ export function AppShell() {
                     isKdsMode ? 'text-slate-400' : 'text-stone-500'
                   }`}
                 >
-                  Tactile Bistro Command
+                  Quản lý Nhà hàng IT3180
                 </span>
               </span>
             </button>
@@ -178,7 +178,7 @@ export function AppShell() {
           </nav>
 
           <div className="order-2 flex items-center gap-2.5 lg:order-3">
-            <div className="hidden xl:block">
+            <div className="hidden md:block">
               <ConnectionStatusBadge state={connectionState} dark={isKdsMode} />
             </div>
 

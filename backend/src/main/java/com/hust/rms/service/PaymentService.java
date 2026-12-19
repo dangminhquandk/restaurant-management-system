@@ -13,6 +13,7 @@ import com.hust.rms.domain.state.TableStateMachine;
 import com.hust.rms.dto.payment.ConfirmPaymentRequest;
 import com.hust.rms.dto.payment.PaymentDto;
 import com.hust.rms.dto.payment.VietQrPreviewDto;
+import com.hust.rms.event.OrderItemsChangedEvent;
 import com.hust.rms.event.TableChangedEvent;
 import com.hust.rms.repository.*;
 import com.hust.rms.security.RmsUserPrincipal;
@@ -139,6 +140,15 @@ public class PaymentService {
         );
 
         eventPublisher.publishEvent(TableChangedEvent.updated(table.getId(), TableStatus.CLEANING));
+        eventPublisher.publishEvent(new OrderItemsChangedEvent(
+                "ORDER_PAID",
+                order.getId(),
+                order.getOrderCode(),
+                table.getId(),
+                table.getName(),
+                List.of(),
+                paidNow
+        ));
         return DtoMapper.toPaymentDto(savedPayment);
     }
 }

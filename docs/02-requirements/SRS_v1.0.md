@@ -76,7 +76,7 @@ Tài liệu Đặc tả Yêu cầu Phần mềm (Software Requirements Specifica
 - **FR-03:** Hệ thống cho phép Quản lý (`ADMIN`) tạo, cập nhật, khóa/mở khóa tài khoản nhân viên và ghi nhận nhật ký Audit Log cho các thao tác nhạy cảm (đổi giá, hủy món đã nấu, xác nhận thanh toán).
 
 #### Nhóm B — Quản lý Sơ đồ Bàn & Kiểm soát Đồng thời (`Table Management`)
-- **FR-04:** Hệ thống hiển thị sơ đồ bàn theo từng khu vực/tầng với 4 trạng thái trực quan bằng màu sắc: `AVAILABLE` (Xanh lá), `OCCUPIED` (Đỏ), `WAITING_PAYMENT` (Cam), `CLEANING` (Vàng).
+- **FR-04:** Hệ thống hiển thị sơ đồ bàn theo từng khu vực/tầng với 4 trạng thái trực quan bằng màu sắc: `AVAILABLE` (Xanh lá), `OCCUPIED` (Đỏ), `WAITING_PAYMENT` (Cam), `CLEANING` (Xanh lam `#0284C7`).
 - **FR-05:** Hệ thống cho phép Phục vụ mở bàn trống; áp dụng Optimistic Locking (`@Version` trên `DINING_TABLES`) để chặn yêu cầu mở trùng bàn đồng thời (trả về HTTP `409 Conflict`).
 - **FR-06:** Hệ thống cho phép Phục vụ chuyển toàn bộ đơn hiện tại từ một bàn đang phục vụ sang một bàn `AVAILABLE` khác, đồng thời phát sự kiện cập nhật sơ đồ bàn real-time.
 - **FR-07:** Hệ thống cho phép Phục vụ gộp đơn từ một hoặc nhiều bàn `OCCUPIED` vào bàn đích trong một giao dịch ACID duy nhất và giải phóng bàn nguồn về `AVAILABLE`.
@@ -156,7 +156,7 @@ Tài liệu Đặc tả Yêu cầu Phần mềm (Software Requirements Specifica
 | **Tác nhân** | Nhân viên Bếp / Bar (`KITCHEN`) |
 | **Tiền điều kiện** | Màn hình KDS đã đăng nhập với vai trò `KITCHEN` và kết nối thành công tới WebSocket STOMP. |
 | **Hậu điều kiện** | Trạng thái món được cập nhật hợp lệ trong CSDL; POS nhận thông báo khi món hoàn tất. |
-| **Luồng sự kiện chính** | 1. KDS hiển thị các thẻ đơn theo thứ tự FIFO (`created_at` tăng dần), kèm tên bàn, tên món, số lượng, ghi chú khẩu vị và đồng hồ đếm thời gian chờ.<br>2. Đầu bếp chạm nút **"Bắt đầu nấu"** trên món/thẻ đơn.<br>3. Frontend gửi `PATCH /api/v1/kds/items/{itemId}/status` với trạng thái đích `COOKING`.<br>4. Backend dùng **State Pattern** xác thực chuyển đổi `PENDING → COOKING` hợp lệ, lưu DB và broadcast về `/topic/kds/orders` & `/topic/orders/{orderId}`.<br>5. Khi nấu xong, đầu bếp chạm **"Hoàn tất"** (`COOKING → READY`). Backend phát thông báo tới `/topic/pos/notifications` để phục vụ bưng món.<br>6. Sau khi phục vụ bưng món (hoặc KDS/POS bấm xác nhận), món chuyển sang `SERVED` và ẩn khỏi hàng chờ đang nấu. |
+| **Luồng sự kiện chính** | 1. KDS hiển thị các thẻ đơn theo thứ tự FIFO (`created_at` tăng dần), kèm tên bàn, tên món, số lượng, ghi chú khẩu vị và đồng hồ đếm thời gian chờ.<br>2. Đầu bếp chạm nút **"Bắt đầu nấu"** trên món/thẻ đơn.<br>3. Frontend gửi `PATCH /api/v1/kds/items/{itemId}/status` với trạng thái đích `COOKING`.<br>4. Backend dùng **State Pattern** xác thực chuyển đổi `PENDING → COOKING` hợp lệ, lưu DB và broadcast về `/topic/kds/orders`.<br>5. Khi nấu xong, đầu bếp chạm **"Hoàn tất"** (`COOKING → READY`). Backend phát thông báo tới `/topic/pos/notifications` để phục vụ bưng món.<br>6. Sau khi phục vụ bưng món (hoặc KDS/POS bấm xác nhận), món chuyển sang `SERVED` và ẩn khỏi hàng chờ đang nấu. |
 | **Luồng rẽ nhánh / Ngoại lệ** | **4a. Chuyển trạng thái không hợp lệ** (vd: nhảy từ `PENDING` sang `SERVED` hoặc từ `CANCELLED` sang `COOKING`): State Pattern ném `InvalidStateTransitionException` → HTTP `400 Bad Request`. |
 
 #### UC-08: Đánh dấu Món Tạm Hết & Khóa Tức thì trên POS
@@ -588,14 +588,12 @@ erDiagram
 flowchart TD
     LOGIN["/login (Đăng nhập JWT)"] -->|"Role = STAFF"| POS_TABLES["/pos/tables (Sơ đồ Bàn)"]
     LOGIN -->|"Role = KITCHEN"| KDS["/kds (Màn hình Bếp Real-time)"]
-    LOGIN -->|"Role = ADMIN"| ADMIN_DASH["/admin/dashboard (Thống kê Doanh thu)"]
-
-    POS_TABLES -->|"Chọn bàn / Mở bàn"| POS_ORDER["/pos/orders/:tableId (Gọi món)"]
-    POS_ORDER -->|"Chọn Thanh toán"| POS_PAY["/pos/orders/:orderId/payment (Tiền mặt / VietQR)"]
-    POS_PAY -->|"Hoàn tất PAID"| POS_TABLES
+    LOGIN -->|"Role = ADMIN"| ADMIN_MENU["/admin/menu (Quản lý Danh mục & Món)"]
+    POS_TABLES -->|"Chọn bàn / Mở bàn"| POS_ORDER["/pos/orders/:tableId (Gọi món / PaymentModal)"]
+    POS_ORDER -->|"Hoàn tất PAID / Void"| POS_TABLES
     POS_TABLES -->|"Tra cứu"| POS_HISTORY["/pos/history (Lịch sử Hóa đơn)"]
 
-    ADMIN_DASH --> ADMIN_MENU["/admin/menu (Quản lý Danh mục & Món)"]
+    ADMIN_MENU --> ADMIN_DASH["/admin/dashboard (Thống kê Doanh thu)"]
     ADMIN_DASH --> ADMIN_TABLES["/admin/tables (Quản lý Khu vực & Bàn)"]
     ADMIN_DASH --> ADMIN_USERS["/admin/users (Quản lý Nhân sự)"]
     ADMIN_DASH --> ADMIN_AUDIT["/admin/audit-logs (Nhật ký Hệ thống)"]

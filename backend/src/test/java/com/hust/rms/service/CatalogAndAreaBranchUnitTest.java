@@ -193,5 +193,6 @@ class CatalogAndAreaBranchUnitTest {
         assertThat(toggledOn.isAvailable()).isTrue();
         menuSvc.softDeleteMenuItem(50L);
         assertThat(pho.getDeletedAt()).isNotNull();
+        verify(publisher, times(3)).publishEvent(any(Object.class));
     }
 }

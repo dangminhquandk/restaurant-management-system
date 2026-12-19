@@ -9,19 +9,23 @@ export type StompTopic =
   | '/topic/menu/availability';
 
 export function resolveWsBrokerUrl(configuredUrl = import.meta.env.VITE_WS_URL): string {
-  if (
-    configuredUrl &&
-    (configuredUrl.startsWith('ws://') || configuredUrl.startsWith('wss://'))
-  ) {
-    return configuredUrl;
+  if (configuredUrl) {
+    const trimmed = configuredUrl.trim();
+    if (trimmed.startsWith('ws://') || trimmed.startsWith('wss://')) {
+      return trimmed;
+    }
+    if (trimmed.startsWith('http://')) {
+      return `ws://${trimmed.slice('http://'.length)}`;
+    }
+    if (trimmed.startsWith('https://')) {
+      return `wss://${trimmed.slice('https://'.length)}`;
+    }
+    const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${wsProtocol}//${window.location.host}${normalizedPath}`;
   }
-  const normalizedPath = configuredUrl
-    ? configuredUrl.startsWith('/')
-      ? configuredUrl
-      : `/${configuredUrl}`
-    : '/ws';
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${wsProtocol}//${window.location.host}${normalizedPath}`;
+  return `${wsProtocol}//${window.location.host}/ws`;
 }
 
 interface TopicListenerEntry {

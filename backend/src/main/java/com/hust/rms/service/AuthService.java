@@ -35,7 +35,7 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
-        User user = userRepository.findByUsername(request.username().trim())
+        User user = userRepository.findByUsernameIgnoreCase(request.username().trim())
                 .orElseThrow(() -> new UnauthorizedException(
                         "INVALID_CREDENTIALS",
                         "Tên đăng nhập hoặc mật khẩu không chính xác."

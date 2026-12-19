@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Plus,
   RefreshCw,
   Sparkles,
@@ -120,6 +119,11 @@ export function FloorMapPage() {
     }
   );
 
+  // Also refresh live activeOrderTotal when items are added/cancelled from another POS terminal
+  useStompSubscription('/topic/kds/orders', () => {
+    void reloadTablesOnly().catch(() => undefined);
+  });
+
   const areaScopedTables = useMemo(() => {
     if (selectedAreaId === 'ALL') return tables;
     return tables.filter((table) => table.areaId === selectedAreaId);
@@ -196,7 +200,11 @@ export function FloorMapPage() {
         message: parsed.message,
         variant: 'error',
       });
-      await reloadTablesOnly();
+      try {
+        await reloadTablesOnly();
+      } catch {
+        // Ignore secondary refresh error during recovery
+      }
     } finally {
       setBusyTableId(null);
     }
@@ -478,7 +486,6 @@ export function FloorMapPage() {
                       className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-60"
                     >
                       <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      <CheckCircle2 className="h-4 w-4 hidden" aria-hidden="true" />
                       <span>{isBusy ? 'Đang cập nhật...' : 'Đã dọn sạch'}</span>
                     </button>
                   )}

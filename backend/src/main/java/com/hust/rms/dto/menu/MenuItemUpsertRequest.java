@@ -2,6 +2,7 @@ package com.hust.rms.dto.menu;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,6 +16,7 @@ public record MenuItemUpsertRequest(
         String name,
         @NotNull(message = "Giá bán không được để trống")
         @DecimalMin(value = "0", inclusive = true, message = "Giá bán không được âm")
+        @Digits(integer = 12, fraction = 0, message = "Giá bán VNĐ phải là số nguyên tối đa 12 chữ số")
         BigDecimal price,
         @Size(max = 500, message = "URL ảnh tối đa 500 ký tự")
         String imageUrl,

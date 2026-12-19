@@ -32,8 +32,8 @@ Chọn **Option 1: Áp dụng `@Version` (`version BIGINT NOT NULL DEFAULT 0`) t
 
 ## Consequences
 ### Tích cực
-- Khi bắn đồng thời `N` luồng mở cùng một bàn trống, chính xác **1 luồng thành công (`200 OK`)** và **`N - 1` luồng nhận `409 Conflict`** thông qua `GlobalExceptionHandler` bắt `ObjectOptimisticLockingFailureException` / `TableConflictException`.
+- Khi bắn đồng thời `N` luồng mở cùng một bàn trống, chính xác **1 luồng thành công (`200 OK`)** và **`N - 1` luồng nhận `409 Conflict`** thông qua `GlobalExceptionHandler` bắt `ObjectOptimisticLockingFailureException` / `ConflictException`.
 - Dễ dàng kiểm chứng định lượng bằng Integration Test đa luồng (`CountDownLatch` + `ExecutorService`).
 
 ### Tiêu cực & Biện pháp Giảm thiểu
-- Khi gộp nhiều bàn (`FR-07`), để tránh deadlock khóa dòng thứ cấp khi cập nhật nhiều bản ghi `dining_tables`, `OrderService` luôn sắp xếp danh sách `tableId` tăng dần trước khi cập nhật.
+- Khi gộp nhiều bàn (`FR-07`), để tránh deadlock khóa dòng thứ cấp khi cập nhật nhiều bản ghi `dining_tables`, `TableService` luôn sắp xếp danh sách `tableId` tăng dần trước khi cập nhật.

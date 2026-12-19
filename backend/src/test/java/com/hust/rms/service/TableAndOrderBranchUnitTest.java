@@ -180,6 +180,35 @@ class TableAndOrderBranchUnitTest {
         });
         OrderDto mergedToAvailable = tableSvc.mergeTables(new MergeTablesRequest(List.of(1L), 3L), staffActor);
         assertThat(mergedToAvailable.orderCode()).isEqualTo("ORD-20260515-0099");
+
+        // Merge with active item into WAITING_PAYMENT table -> reopens destination to OCCUPIED
+        DiningTable waitingDst = sampleTable(6L, "T1-06", TableStatus.WAITING_PAYMENT, 1L);
+        when(tableRepo.findByIdWithArea(6L)).thenReturn(Optional.of(waitingDst));
+        Order dstWaitingOrder = new Order();
+        dstWaitingOrder.setId(300L);
+        dstWaitingOrder.setOrderCode("ORD-DST-WAIT");
+        dstWaitingOrder.setTable(waitingDst);
+        dstWaitingOrder.setStaff(staffEntity);
+        dstWaitingOrder.setStatus(OrderStatus.OPEN);
+        dstWaitingOrder.setTotalAmount(BigDecimal.valueOf(50000));
+        when(orderRepo.findActiveDetailByTableId(6L)).thenReturn(Optional.of(dstWaitingOrder));
+        when(orderRepo.findDetailById(300L)).thenReturn(Optional.of(dstWaitingOrder));
+        OrderItem pendingSrcItem = new OrderItem();
+        pendingSrcItem.setId(501L);
+        pendingSrcItem.setStatus(OrderItemStatus.PENDING);
+        pendingSrcItem.setUnitPrice(BigDecimal.valueOf(40000));
+        pendingSrcItem.setQuantity(1);
+        srcOrder.setItems(new ArrayList<>(List.of(pendingSrcItem)));
+        occupied.setStatus(TableStatus.OCCUPIED);
+        tableSvc.mergeTables(new MergeTablesRequest(List.of(1L), 6L), staffActor);
+        assertThat(waitingDst.getStatus()).isEqualTo(TableStatus.OCCUPIED);
+
+        // Concurrent close guard on mergeTables
+        dstWaitingOrder.setStatus(OrderStatus.PAID);
+        occupied.setStatus(TableStatus.OCCUPIED);
+        srcOrder.setStatus(OrderStatus.OPEN);
+        assertThatThrownBy(() -> tableSvc.mergeTables(new MergeTablesRequest(List.of(1L), 6L), staffActor))
+                .isInstanceOf(ConflictException.class);
     }
 
     @Test
@@ -264,7 +293,44 @@ class TableAndOrderBranchUnitTest {
         assertThatThrownBy(() -> orderSvc.cancelOrderItem(11L, 999L, null, adminActor))
                 .isInstanceOf(ResourceNotFoundException.class);
 
-        // requestPayment when table is already WAITING_PAYMENT (idempotent branch)
+        // requestPayment rejects 0-VND empty order (v1.1.0 deadlock fix)
+        assertThatThrownBy(() -> orderSvc.requestPayment(11L))
+                .isInstanceOf(BadRequestException.class);
+
+        // voidEmptyOrder guard branches + success path (SRS UC-10 3a)
+        assertThatThrownBy(() -> orderSvc.voidEmptyOrder(404L, adminActor))
+                .isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> orderSvc.voidEmptyOrder(10L, adminActor))
+                .isInstanceOf(ConflictException.class);
+
+        MenuItem activeMenu = new MenuItem();
+        activeMenu.setId(80L);
+        activeMenu.setName("Phở Bò");
+        activeMenu.setPrice(BigDecimal.valueOf(50000));
+        activeMenu.setIsAvailable(true);
+        OrderItem activeItem = new OrderItem();
+        activeItem.setId(901L);
+        activeItem.setMenuItem(activeMenu);
+        activeItem.setQuantity(1);
+        activeItem.setUnitPrice(BigDecimal.valueOf(50000));
+        activeItem.setStatus(OrderItemStatus.PENDING);
+        openOrder.addItem(activeItem);
+        assertThatThrownBy(() -> orderSvc.voidEmptyOrder(11L, adminActor))
+                .isInstanceOf(ConflictException.class);
+
+        // requestPayment when table is already WAITING_PAYMENT with active items (idempotent branch)
         assertThat(orderSvc.requestPayment(11L).orderCode()).isEqualTo("ORD-OPEN");
+
+        // addItemsToOrder reopens WAITING_PAYMENT -> OCCUPIED (SRS FSM #1)
+        when(menuRepo.findAllById(Set.of(80L))).thenReturn(List.of(activeMenu));
+        when(orderRepo.saveAndFlush(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+        orderSvc.addItemsToOrder(11L, new AddOrderItemsRequest(List.of(new OrderItemRequest(80L, 1, null))));
+        assertThat(table.getStatus()).isEqualTo(TableStatus.OCCUPIED);
+
+        // voidEmptyOrder succeeds when all items are CANCELLED
+        openOrder.getItems().forEach(i -> i.setStatus(OrderItemStatus.CANCELLED));
+        OrderDto voided = orderSvc.voidEmptyOrder(11L, adminActor);
+        assertThat(voided.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(table.getStatus()).isEqualTo(TableStatus.AVAILABLE);
     }
 }

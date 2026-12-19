@@ -24,6 +24,7 @@ public class SettingService {
     private static final String KEY_ACCOUNT_NAME = "VIETQR_ACCOUNT_NAME";
     private static final String DEFAULT_RESTAURANT_NAME = "Nhà Hàng Bách Khoa Bistro";
     private static final Pattern BANK_BIN_PATTERN = Pattern.compile("^\\d{6}$");
+    private static final Pattern ACCOUNT_NUMBER_PATTERN = Pattern.compile("^[A-Za-z0-9]{1,32}$");
 
     private final SystemSettingRepository settingRepo;
     private final AuditLogService auditLogSvc;
@@ -75,6 +76,12 @@ public class SettingService {
         String restName = req.restaurantName() != null ? req.restaurantName().trim() : "";
         if (accNo.isEmpty() || accName.isEmpty() || restName.isEmpty()) {
             throw new BadRequestException("INVALID_SETTINGS", "Các trường cấu hình không được để trống.");
+        }
+        if (!ACCOUNT_NUMBER_PATTERN.matcher(accNo).matches()) {
+            throw new BadRequestException(
+                    "INVALID_ACCOUNT_NUMBER",
+                    "Số tài khoản VietQR chỉ được chứa ký tự ASCII chữ hoặc số (tối đa 32 ký tự)."
+            );
         }
 
         Instant now = Instant.now();

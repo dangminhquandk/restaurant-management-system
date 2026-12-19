@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resolveWsBrokerUrl } from '../hooks/useStompClient';
 import { formatVnd, matchesViSearch, normalizeVi } from './format';
 
 describe('formatVnd', () => {
@@ -31,5 +32,15 @@ describe('normalizeVi and matchesViSearch', () => {
     expect(matchesViSearch('Trà Đào Cam Sả', 'tra dao')).toBe(true);
     expect(matchesViSearch('Phở Bò Tái Lăn', 'lau thai')).toBe(false);
     expect(matchesViSearch('Nem Rán Hà Nội', '')).toBe(true);
+  });
+});
+
+describe('resolveWsBrokerUrl', () => {
+  it('converts http/https URLs to ws/wss and preserves relative or ws URLs', () => {
+    expect(resolveWsBrokerUrl('ws://localhost:18080/ws')).toBe('ws://localhost:18080/ws');
+    expect(resolveWsBrokerUrl('wss://rms.hust.vn/ws')).toBe('wss://rms.hust.vn/ws');
+    expect(resolveWsBrokerUrl('http://localhost:18080/ws')).toBe('ws://localhost:18080/ws');
+    expect(resolveWsBrokerUrl('https://rms.hust.vn/ws')).toBe('wss://rms.hust.vn/ws');
+    expect(resolveWsBrokerUrl('/ws')).toMatch(/^wss?:\/\/.+\/ws$/);
   });
 });
