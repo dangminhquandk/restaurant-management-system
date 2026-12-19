@@ -13,7 +13,7 @@
 
     <groupId>com.hust</groupId>
     <artifactId>rms-backend</artifactId>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
     <name>rms-backend</name>
     <description>HUST IT3180 Restaurant Management System Backend</description>
 

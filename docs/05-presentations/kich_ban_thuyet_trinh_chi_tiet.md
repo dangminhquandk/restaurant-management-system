@@ -10,7 +10,7 @@
 ## BẢNG PHÂN CHIA NGƯỜI THUYẾT TRÌNH (3 BẠN LÊN BỤC)
 
 * **Đào Trần Hoàng Hải (Frontend / UI):** Phụ trách **Slide 1 $\rightarrow$ Slide 5** (Giới thiệu, Nỗi đau thực tế, Mục tiêu, Tác nhân & Phân hệ chức năng).
-* **Vũ Tuấn Anh (DevOps / Backend):** Phụ trách **Slide 6 $\rightarrow$ Slide 7** (Yêu cầu phi chức năng, WebSocket, Kiến trúc 3 tầng & Tech Stack).
+* **Vũ Anh Tuấn (DevOps / Backend):** Phụ trách **Slide 6 $\rightarrow$ Slide 7** (Yêu cầu phi chức năng, WebSocket, Kiến trúc 3 tầng & Tech Stack).
 * **Bùi Đại Nghĩa (QA / Tài liệu):** Phụ trách **Slide 8 $\rightarrow$ Slide 10** (Lộ trình 4 Sprint Agile, Phân công nhiệm vụ, Cam kết sản phẩm & Q&A).
 
 *(Lưu ý: Nếu bạn Quân có mặt thì Quân mở đầu Slide 1 - 3 và chốt Slide 9 - 10, kịch bản vẫn giữ nguyên).*
@@ -24,7 +24,7 @@
 * **Nội dung trên slide:** Tên đề tài, IT3180, GVHD: TS. Nguyễn Nhất Hải, 5 thành viên nhóm 1.
 * **Lời thoại nói trước lớp:**
   > *"Em xin kính chào thầy Nguyễn Nhất Hải và các bạn. Hôm nay, nhóm 1 xin đại diện báo cáo về đề tài bài tập lớn môn Nhập môn Công nghệ phần mềm: **'Xây dựng Hệ thống Quản lý Nhà hàng Thực tế' (Restaurant Management System)**.*
-  > *Nhóm gồm có 5 thành viên: bạn Đặng Minh Quân là nhóm trưởng, em là Đào Trần Hoàng Hải, cùng các bạn Vũ Tuấn Anh, Bùi Đại Nghĩa và Nguyễn Đăng Khôi.*
+  > *Nhóm gồm có 5 thành viên: bạn Đặng Minh Quân là nhóm trưởng, em là Đào Trần Hoàng Hải, cùng các bạn Vũ Anh Tuấn, Bùi Đại Nghĩa và Nguyễn Đăng Khôi.*
   > *Hôm nay, nhóm em xin phép được trình bày về bối cảnh bài toán, các yêu cầu hệ thống và kế hoạch triển khai của nhóm trong học kỳ này."*
   >
 
@@ -90,14 +90,14 @@
   > * **Phân hệ 2 - Màn hình Bếp (KDS):** Đây là trái tim của việc điều phối bếp. Đơn gọi món từ sảnh chuyển thẳng vào đây, có chuông âm thanh cảnh báo khi có món mới, giúp đầu bếp không bị sót đơn.*
   > * **Phân hệ 3 - Thanh toán VietQR:** Hệ thống kết nối với chuẩn VietQR để sinh mã thanh toán động đúng với tổng tiền đơn hàng, ghi nhận thanh toán thành công và hỗ trợ tách gộp bàn.*
   > * **Phân hệ 4 - Quản trị Admin:** Giúp quản lý toàn quyền cấu hình menu món, phân quyền tài khoản cho nhân viên thu ngân và nhân viên bếp, xem biểu đồ doanh thu trực quan.*
-  >   *Sau đây, em xin mời bạn Vũ Tuấn Anh tiếp tục trình bày về các yêu cầu kỹ thuật và kiến trúc của hệ thống."*
+  >   *Sau đây, em xin mời bạn Vũ Anh Tuấn tiếp tục trình bày về các yêu cầu kỹ thuật và kiến trúc của hệ thống."*
   >
 
 ---
 
 ### SLIDE 6: YÊU CẦU PHI CHỨC NĂNG & THÁCH THỨC KỸ THUẬT
 
-* **Người trình bày:** Vũ Tuấn Anh
+* **Người trình bày:** Vũ Anh Tuấn
 * **Thời lượng:** 1 phút
 * **Nội dung trên slide:** 01. Truyền thông thời gian thực (WebSocket STOMP), loại bỏ polling; 02. Kiểm soát tranh chấp dữ liệu (Concurrency Control), tối ưu thao tác cảm ứng.
 * **Lời thoại nói trước lớp:**
@@ -112,7 +112,7 @@
 
 ### SLIDE 7: KIẾN TRÚC PHẦN MỀM & CÔNG NGHỆ ĐỀ XUẤT
 
-* **Người trình bày:** Vũ Tuấn Anh
+* **Người trình bày:** Vũ Anh Tuấn
 * **Thời lượng:** 1 phút 15 giây
 * **Nội dung trên slide:** Mô hình 3 tầng (Presentation, Application, Data) + Môi trường Docker.
 * **Lời thoại nói trước lớp:**
@@ -148,13 +148,13 @@
 
 * **Người trình bày:** Bùi Đại Nghĩa
 * **Thời lượng:** 1 phút
-* **Nội dung trên slide:** Bảng phân công 5 bạn: Quân, Hải, Tuấn Anh, Nghĩa, Khôi.
+* **Nội dung trên slide:** Bảng phân công 5 bạn: Quân, Hải, Anh Tuấn, Nghĩa, Khôi.
 * **Lời thoại nói trước lớp:**
   > *"Để đảm bảo dự án hoàn thành đúng tiến độ, công việc được phân chia cụ thể cho 5 thành viên dựa trên năng lực và thế mạnh:*
   >
   > * **Bạn Đặng Minh Quân (Nhóm trưởng):** Chịu trách nhiệm thiết kế CSDL (vẽ ERD, viết script tạo bảng), viết Backend quản lý bàn, tạo đơn gọi món, kết nối WebSocket cho bếp và theo dõi tiến độ chung.*
   > * **Bạn Đào Trần Hoàng Hải:** Phụ trách thiết kế toàn bộ UI trên Figma, lập trình Frontend ứng dụng POS cho thu ngân và màn hình KDS cho nhà bếp, kết nối các API.*
-  > * **Bạn Vũ Tuấn Anh:** Lập trình phân hệ Quản trị Admin (quản lý món ăn, danh mục, tài khoản), viết các API quản trị và cấu hình môi trường Docker, CI cho cả dự án.*
+  > * **Bạn Vũ Anh Tuấn:** Lập trình phân hệ Quản trị Admin (quản lý món ăn, danh mục, tài khoản), viết các API quản trị và cấu hình môi trường Docker, CI cho cả dự án.*
   > * **Bạn Nguyễn Đăng Khôi:** Phối hợp khảo sát nghiệp vụ, phát triển chức năng thanh toán mã VietQR động EMVCo, in hóa đơn và thống kê doanh thu.*
   > * **Em (Bùi Đại Nghĩa):** Phụ trách tài liệu đặc tả SRS, thiết kế kịch bản kiểm thử (Test cases), thực hiện kiểm thử chéo độc lập các chức năng và tổng hợp báo cáo đồ án môn học.*
   >   *Cách phân chia này giúp tách biệt người lập trình và người kiểm thử chéo, đảm bảo khối lượng công việc đồng đều."*
@@ -183,10 +183,10 @@
 
 * **Câu 1: "Tại sao nhóm chọn WebSocket mà không dùng cơ chế khác đơn giản hơn?"**
 
-  * 👉 **Trả lời (Tuấn Anh/Quân):** *"Dạ thưa thầy, trong môi trường nhà hàng giờ cao điểm, tần suất gửi món và cập nhật trạng thái bếp rất dày đặc. Nếu dùng HTTP Polling, máy khách phải gửi request liên tục mỗi 2 giây, tạo ra tải thừa và tiêu tốn băng thông không cần thiết. WebSocket thiết lập một kênh kết nối TCP liên tục hai chiều, server chỉ push dữ liệu khi có sự kiện phát sinh (Event-driven), vừa tiết kiệm tài nguyên vừa đảm bảo độ trễ dưới 1 giây ạ."*
+  * 👉 **Trả lời (Anh Tuấn/Quân):** *"Dạ thưa thầy, trong môi trường nhà hàng giờ cao điểm, tần suất gửi món và cập nhật trạng thái bếp rất dày đặc. Nếu dùng HTTP Polling, máy khách phải gửi request liên tục mỗi 2 giây, tạo ra tải thừa và tiêu tốn băng thông không cần thiết. WebSocket thiết lập một kênh kết nối TCP liên tục hai chiều, server chỉ push dữ liệu khi có sự kiện phát sinh (Event-driven), vừa tiết kiệm tài nguyên vừa đảm bảo độ trễ dưới 1 giây ạ."*
 * **Câu 2: "Trường hợp mất kết nối mạng (mất Wifi) thì bếp và thu ngân xử lý thế nào?"**
 
-  * 👉 **Trả lời (Hải/Tuấn Anh):** *"Dạ thưa thầy, hệ thống được thiết kế chạy trên mạng cục bộ (Local Network) của nhà hàng nên không phụ thuộc vào Internet ra ngoài. Ở phía Frontend, ReactJS có cơ chế lắng nghe trạng thái kết nối (Heartbeat). Nếu mất kết nối tạm thời, màn hình sẽ hiển thị cảnh báo đỏ và tự động reconnect ngay khi có mạng trở lại mà không làm mất dữ liệu đơn đang nhập dở ạ."*
+  * 👉 **Trả lời (Hải/Anh Tuấn):** *"Dạ thưa thầy, hệ thống được thiết kế chạy trên mạng cục bộ (Local Network) của nhà hàng nên không phụ thuộc vào Internet ra ngoài. Ở phía Frontend, ReactJS có cơ chế lắng nghe trạng thái kết nối (Heartbeat). Nếu mất kết nối tạm thời, màn hình sẽ hiển thị cảnh báo đỏ và tự động reconnect ngay khi có mạng trở lại mà không làm mất dữ liệu đơn đang nhập dở ạ."*
 * **Câu 3: "Hai nhân viên cùng chọn một bàn cùng lúc thì xử lý thế nào?"**
 
   * 👉 **Trả lời (Quân/Nghĩa):** *"Dạ thưa thầy, đây là bài toán Concurrency. Khi nhân viên A mở bàn, backend sẽ nhận request và kiểm tra trạng thái bàn. Nhóm áp dụng kỹ thuật Optimistic Locking (Khóa lạc quan) với trường version trong database, nếu nhân viên B gửi yêu cầu mở cùng bàn đó sau, hệ thống sẽ trả về mã lỗi thông báo bàn vừa được sử dụng và cập nhật lại giao diện của nhân viên B ngay lập tức ạ."*
