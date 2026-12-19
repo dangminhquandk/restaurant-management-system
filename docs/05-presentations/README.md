@@ -20,7 +20,7 @@
 2. **[Slide_BTL_IT3180_Nhom1.pdf](Slide_BTL_IT3180_Nhom1.pdf)** (mã nguồn LaTeX: [slides/main.tex](slides/main.tex)) — Bộ slide thuyết trình chính thức 16:9 theo chuẩn nhận diện Đỏ SoICT của ĐH Bách khoa Hà Nội (`HUST-Beamer-Theme`), đồng bộ đầy đủ số liệu phiên bản `v1.1.0`.
 
 3. **[DEFENSE_PLAYBOOK_QNA.md](DEFENSE_PLAYBOOK_QNA.md)** — Cẩm nang bảo vệ vấn đáp cuối kỳ:
-   - Bản đồ quyền sở hữu mã nguồn tới mức `file:symbol:line` cho từng thành viên (`Đặng Minh Quân`, `Đào Trần Hoàng Hải`, `Vũ Tuấn Anh`, `Bùi Đại Nghĩa`, `Nguyễn Đăng Khôi`).
+   - Bản đồ quyền sở hữu mã nguồn tới mức `file:symbol:line` cho từng thành viên (`Đặng Minh Quân`, `Đào Trần Hoàng Hải`, `Vũ Anh Tuấn`, `Bùi Đại Nghĩa`, `Nguyễn Đăng Khôi`).
    - Kịch bản trình diễn trực tiếp 5 phút và bộ **15 câu hỏi phản biện chuyên sâu** kèm đáp án gãy gọn.
 
 4. **Thư mục `screenshots/`** — Bộ 8 ảnh chụp màn hình thực tế (`1440px`) trích xuất trực tiếp từ phiên kiểm thử E2E trên `http://localhost:3000`:

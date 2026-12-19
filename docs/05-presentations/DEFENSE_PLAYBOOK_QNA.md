@@ -30,7 +30,7 @@ Bảng dưới đây đối chiếu rành mạch vai trò quy trình CNPM và ph
   - [KdsBoardPage.tsx](../../frontend/src/features/kds/KdsBoardPage.tsx#L1-L663) — Màn hình Bếp nền tối độ tương phản cao, sắp xếp FIFO, đồng hồ đếm thời gian chờ SLA, chuông Web Audio API và ngăn kéo **Báo Hết Món** nhanh.
   - [useStompClient.ts](../../frontend/src/hooks/useStompClient.ts#L53-L211) — Quản lý kết nối STOMP tự động reconnect sau 3 giây và kích hoạt callback đồng bộ bù dữ liệu (`NFR-04`).
 
-### 1.3 Vũ Tuấn Anh (`202416635`) — Quản lý Cấu hình (SCM, CI/CD, Docker) & Bảo mật / Quản trị Admin
+### 1.3 Vũ Anh Tuấn (`202416635`) — Quản lý Cấu hình (SCM, CI/CD, Docker) & Bảo mật / Quản trị Admin
 - **Hồ sơ CNPM phụ trách:** [SCM_PLAN.md](../01-project-management/SCM_PLAN.md), [ci.yml](../../.github/workflows/ci.yml), [CHANGELOG.md](../../CHANGELOG.md).
 - **Mã nguồn chịu trách nhiệm chính (`file:symbol:line`):**
   - [SecurityConfig.java](../../backend/src/main/java/com/hust/rms/config/SecurityConfig.java#L50-L90) & [AuthService.java](../../backend/src/main/java/com/hust/rms/service/AuthService.java#L37-L80) — Stateless JWT HS256, BCrypt (`strength=10`), phân quyền RBAC (`ADMIN`, `STAFF`, `KITCHEN`).

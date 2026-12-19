@@ -4,6 +4,13 @@ Tất cả các thay đổi quan trọng và 5 mốc **Đường cơ sở (Basel
 
 ---
 
+## [1.1.1] — Đính chính họ tên thành viên (Change Request)
+### Fixed
+- **Đính chính họ tên thành viên số 3:** `Vũ Tuấn Anh` → **`Vũ Anh Tuấn`** (MSSV `202416635`) trên toàn bộ hồ sơ (`README.md`, PMP, Backlog, SCM, SRS, SDD, STP/Maintenance Log, Defense Playbook, báo cáo `.docx` và slide Beamer).
+- **Dữ liệu mẫu:** Thêm migration tăng tiến `V3__rename_member_staff2.sql` cập nhật `users.full_name` của `staff2` — không sửa `V2__seed_data.sql` để giữ nguyên checksum Flyway của Baseline (đúng quy trình Kiểm soát Thay đổi trong `SCM_PLAN.md`).
+
+---
+
 ## [1.1.0] — Pre-Demo Full-Repository Hardening & Docs Sync (IT3180 Scope)
 ### Added
 - **Hủy bàn trống / đơn 0 đồng (`SRS UC-10 3a`):** Bổ sung endpoint `POST /api/v1/orders/{id}/void` (`STAFF`, `ADMIN`) và nút **Hủy bàn trống** trên `OrderPadPage.tsx`, đồng thời chặn `requestPayment` đối với đơn `0 ₫` (`400 EMPTY_ORDER_AMOUNT`) nhằm triệt tiêu bế tắc trạng thái bàn.
