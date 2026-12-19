@@ -2,14 +2,14 @@
 **Học phần:** Nhập môn Công nghệ Phần mềm (IT3180) - ĐHBK Hà Nội  
 **Đề tài:** Hệ thống Quản lý Nhà hàng Thực tế (Restaurant Management System)  
 **Thời lượng dự kiến:** 10 - 12 phút (khoảng 1 - 1.2 phút / slide)  
-**Nhóm sinh viên:** Đặng Minh Quân, Đào Trần Hoàng Hải, Vũ Tuấn Anh, Bùi Đại Nghĩa, Nguyễn Đăng Khôi  
+**Nhóm sinh viên:** Đặng Minh Quân, Đào Trần Hoàng Hải, Vũ Anh Tuấn, Bùi Đại Nghĩa, Nguyễn Đăng Khôi  
 
 ---
 
 ## TỔNG QUAN PHÂN CHIA THUYẾT TRÌNH (TALK TRACK)
 * **Phần 1: Mở đầu & Bài toán (Slide 1 - 3):** Nhóm trưởng Đặng Minh Quân (dẫn dắt, nêu lý do chọn đề tài).
 * **Phần 2: Yêu cầu chức năng & Nghiệp vụ (Slide 4 - 6):** Nguyễn Đăng Khôi & Đào Trần Hoàng Hải (trình bày Actors, Use Case, giao diện và KDS).
-* **Phần 3: Kiến trúc kỹ thuật & Công nghệ (Slide 7):** Vũ Tuấn Anh (trình bày Tech Stack, Docker và luồng dữ liệu).
+* **Phần 3: Kiến trúc kỹ thuật & Công nghệ (Slide 7):** Vũ Anh Tuấn (trình bày Tech Stack, Docker và luồng dữ liệu).
 * **Phần 4: Kế hoạch, Kiểm thử & Phân công (Slide 8 - 10):** Bùi Đại Nghĩa & Đặng Minh Quân (tổng kết tiến độ Sprint, kiểm thử, phân công nhiệm vụ và Q&A).
 
 ---
@@ -24,7 +24,7 @@
   * Nhóm sinh viên thực hiện:
     1. Đặng Minh Quân – MSSV: `202416323` (Nhóm trưởng)
     2. Đào Trần Hoàng Hải – MSSV: `202416190`
-    3. Vũ Tuấn Anh – MSSV: `202416635`
+    3. Vũ Anh Tuấn – MSSV: `202416635`
     4. Bùi Đại Nghĩa – MSSV: `202416302`
     5. Nguyễn Đăng Khôi – MSSV: `202416535`
 * **Gợi ý hình ảnh/Thiết kế:** Logo ĐHBK Hà Nội + mockup phối cảnh hệ thống (POS tablet + màn hình bếp).
@@ -93,7 +93,7 @@
   * 📱 **Trải nghiệm người dùng (UX):** Giao diện POS thiết kế nút bấm lớn, trực quan, hỗ trợ màn hình cảm ứng tablet/máy bán hàng để thao tác nhanh chỉ trong 3 chạm.
   * 📦 **Khả năng mở rộng:** Dễ dàng bổ sung chi nhánh mới hoặc bàn mới mà không cần sửa đổi cấu trúc CSDL.
 * **Gợi ý hình ảnh:** Biểu đồ latency so sánh giữa HTTP Polling truyền thống (chậm, tốn băng thông) vs WebSocket Event-driven (tức thời).
-* **Lời thoại người nói (Hải / Tuấn Anh):**  
+* **Lời thoại người nói (Hải / Anh Tuấn):**  
   > *"Về mặt kỹ thuật, thách thức lớn nhất là vấn đề đồng bộ. Nhóm quyết định không dùng cơ chế kéo dữ liệu liên tục (polling) mà áp dụng WebSocket Event-driven, vừa tiết kiệm tài nguyên server vừa đảm bảo bếp nhận đơn tức thì."*
 
 ---
@@ -106,7 +106,7 @@
   * **Cơ sở dữ liệu:** PostgreSQL (Thiết kế chuẩn hóa 3NF, đảm bảo toàn vẹn giao dịch ACID).
   * **Đóng gói & Triển khai:** Docker & Docker Compose $\rightarrow$ Dễ dàng chạy thử chỉ với 1 câu lệnh trên mọi máy tính.
 * **Gợi ý hình ảnh:** Sơ đồ 3 tầng (Frontend $\leftrightarrow$ REST API / WebSocket $\leftrightarrow$ Backend $\leftrightarrow$ PostgreSQL).
-* **Lời thoại người nói (Tuấn Anh):**  
+* **Lời thoại người nói (Anh Tuấn):**  
   > *"Nhóm lựa chọn công nghệ phổ biến trong công nghiệp: Spring Boot làm backend đảm bảo tính chặt chẽ, kết hợp với ReactJS ở frontend. Toàn bộ môi trường cơ sở dữ liệu và máy chủ được đóng gói bằng Docker, giúp việc cài đặt và demo diễn ra nhanh chóng."*
 
 ---
@@ -129,7 +129,7 @@
 * **Nội dung (Rõ người rõ việc):**
   * **Đặng Minh Quân (Nhóm trưởng):** Thiết kế CSDL, lập trình Backend quản lý bàn & đơn hàng, làm socket báo bếp, quản lý tiến độ.
   * **Đào Trần Hoàng Hải:** Thiết kế Figma, lập trình giao diện màn hình thu ngân POS và màn hình bếp KDS, nối API.
-  * **Vũ Tuấn Anh:** Lập trình trang quản trị Admin (quản lý món/nhân viên), viết API quản trị, cấu hình Docker & Git CI.
+  * **Vũ Anh Tuấn:** Lập trình trang quản trị Admin (quản lý món/nhân viên), viết API quản trị, cấu hình Docker & Git CI.
   * **Bùi Đại Nghĩa:** Chủ trì đặc tả SRS, xây dựng bộ kiểm thử tự động độc lập (JUnit 5 / JaCoCo / Vitest), nhật ký bảo trì và tổng hợp báo cáo.
   * **Nguyễn Đăng Khôi:** Tham gia phân tích nghiệp vụ, làm chức năng thanh toán VietQR động EMVCo, in hóa đơn & thống kê doanh thu.
 * **Gợi ý hình ảnh:** Bảng phân công 5 cột có ảnh thẻ/avatar của 5 bạn sinh viên.

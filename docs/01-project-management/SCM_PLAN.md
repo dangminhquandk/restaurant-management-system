@@ -2,7 +2,7 @@
 
 > **Dự án:** Hệ thống Quản lý Nhà hàng Thực tế (Restaurant Management System)  
 > **Học phần:** Nhập môn Công nghệ Phần mềm (IT3180) — Chương 5: Quản lý Cấu hình Phần mềm  
-> **Phụ trách quản lý cấu hình (SCM):** Vũ Tuấn Anh (`202416635`) | **Tham chiếu chuẩn:** IEEE 828 / IEEE 1042 (`Bai 05` P13)
+> **Phụ trách quản lý cấu hình (SCM):** Vũ Anh Tuấn (`202416635`) | **Tham chiếu chuẩn:** IEEE 828 / IEEE 1042 (`Bai 05` P13)
 
 ---
 
@@ -17,14 +17,14 @@ Theo `Bai 05` P18–22, không đưa toàn bộ mọi tệp tạm trên máy cá
 
 | Mã SCI | Nhóm mục cấu hình | Đường dẫn / Tệp đại diện trong kho lưu trữ | Chủ sở hữu (Owner) | Quy tắc đặt tên & Phiên bản |
 | :---: | :--- | :--- | :--- | :--- |
-| **SCI-01** | Tài liệu Quản lý & SCM | `README.md`, `CHANGELOG.md`, `docs/01-project-management/*.md` | Quân & Tuấn Anh | Chữ hoa `TEN_TAI_LIEU.md`, cập nhật theo Baseline |
+| **SCI-01** | Tài liệu Quản lý & SCM | `README.md`, `CHANGELOG.md`, `docs/01-project-management/*.md` | Quân & Anh Tuấn | Chữ hoa `TEN_TAI_LIEU.md`, cập nhật theo Baseline |
 | **SCI-02** | Đặc tả Yêu cầu (SRS) | `docs/02-requirements/SRS_v1.0.md` | Nghĩa & Khôi | Kèm hậu tố phiên bản `_vX.Y.md` |
 | **SCI-03** | Tài liệu Thiết kế (SDD & UI) | `docs/03-design/SDD_v1.0.md`, `docs/03-design/schema.sql`, `seed.sql` | Quân & Hải | Tách riêng kiến trúc, DDL và bằng chứng UI |
 | **SCI-04** | Tài liệu QA & Bảo trì | `docs/04-testing-qa/STP_v1.0.md`, `MAINTENANCE_LOG.md` | Nghĩa | Gắn với mã `TC-XX` và `BUG-XX` |
-| **SCI-05** | Mã nguồn Backend | `backend/src/**`, `backend/pom.xml` | Quân, Tuấn Anh, Khôi | Package `com.hust.rms.*`, Google Java Style |
-| **SCI-06** | Mã nguồn Frontend | `frontend/src/**`, `frontend/package.json` | Hải, Tuấn Anh, Khôi | TypeScript strict, ESLint + Prettier |
+| **SCI-05** | Mã nguồn Backend | `backend/src/**`, `backend/pom.xml` | Quân, Anh Tuấn, Khôi | Package `com.hust.rms.*`, Google Java Style |
+| **SCI-06** | Mã nguồn Frontend | `frontend/src/**`, `frontend/package.json` | Hải, Anh Tuấn, Khôi | TypeScript strict, ESLint + Prettier |
 | **SCI-07** | Bộ kiểm thử tự động | `backend/src/test/**`, `frontend/src/**/*.test.{ts,tsx}` | Toàn nhóm *(chéo tác giả)* | Đặt tên `*Test.java` / `*.test.{ts,tsx}` |
-| **SCI-08** | Cấu hình Hạ tầng & CI | `docker-compose.yml`, `Dockerfile`, `.env.example`, `.github/**` | Tuấn Anh | Cấm commit file `.env` chứa secret thật |
+| **SCI-08** | Cấu hình Hạ tầng & CI | `docker-compose.yml`, `Dockerfile`, `.env.example`, `.github/**` | Anh Tuấn | Cấm commit file `.env` chứa secret thật |
 
 ---
 
@@ -44,9 +44,9 @@ $$\text{vMAJOR.MINOR.PATCH[-stage]}$$
 
 | Mã Baseline | Git Tag | Thời điểm | Các SCI được đóng băng | Tiêu chí kiểm duyệt kỹ thuật (FTR / SQA Gate) | Người phê duyệt |
 | :---: | :--- | :---: | :--- | :--- | :--- |
-| **BL-01** | `v0.1.0-srs` | Cuối Sprint 1 (T2) | `SCI-01`, `SCI-02`, `.github/*` | Đủ 22 FR, 8 NFR, mô hình DFD/UML/ERD, RTM 100%; `repo-hygiene` CI xanh | Quân & Tuấn Anh |
+| **BL-01** | `v0.1.0-srs` | Cuối Sprint 1 (T2) | `SCI-01`, `SCI-02`, `.github/*` | Đủ 22 FR, 8 NFR, mô hình DFD/UML/ERD, RTM 100%; `repo-hygiene` CI xanh | Quân & Anh Tuấn |
 | **BL-02** | `v0.2.0-design` | Giữa Sprint 2 (T3) | `SCI-03` (`SDD v1.0`, DDL, Figma) | Schema đạt chuẩn 3NF, có `@Version`, đủ 3 Design Patterns, UI qua 5 tiêu chí | Quân & Hải |
-| **BL-03** | `v0.3.0-alpha` | Cuối Sprint 2 (T4) | `SCI-05`, `SCI-06`, `SCI-08` (Core) | Chạy được Docker DB + JWT + Sơ đồ bàn + Admin CRUD; JUnit core pass | Tuấn Anh & Quân |
+| **BL-03** | `v0.3.0-alpha` | Cuối Sprint 2 (T4) | `SCI-05`, `SCI-06`, `SCI-08` (Core) | Chạy được Docker DB + JWT + Sơ đồ bàn + Admin CRUD; JUnit core pass | Anh Tuấn & Quân |
 | **BL-04** | `v0.9.0-rc` | Cuối Sprint 3 (T6) | Toàn bộ tính năng *Must-have* | STOMP KDS < 1s, đồng bộ Hết món, VietQR EMVCo quét đúng, báo cáo doanh thu | Toàn nhóm |
 | **BL-05** | `v1.0.0` | Cuối Sprint 4 (T8) | Toàn bộ `SCI-01` → `SCI-08` | JaCoCo ≥ 75% Service, Black-box/White-box pass 100%, `docker compose up` OK | Toàn nhóm & GVHD |
 

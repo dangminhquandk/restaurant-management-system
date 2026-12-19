@@ -55,9 +55,9 @@
 
 | Task ID | Thuộc Story | Mô tả công việc cụ thể (Task ≤ 2 ngày) | Người thực hiện | Ước lượng | Trạng thái |
 | :---: | :---: | :--- | :--- | :---: | :---: |
-| **T1.1** | US-01 | Dọn cấu trúc repo, khôi phục `LICENSE` & `README.md` ở root, cấu hình `.gitignore`, `.env.example` | Tuấn Anh | 4h | `Done` |
-| **T1.2** | US-01 | Tạo `.github/ISSUE_TEMPLATE/*`, `PULL_REQUEST_TEMPLATE.md` & `.github/workflows/ci.yml` | Tuấn Anh | 4h | `Done` |
-| **T1.3** | US-01 | Soạn `SCM_PLAN.md` (CI, 5 Baselines, Git Flow, SemVer, Change Control) & `CHANGELOG.md` | Tuấn Anh | 4h | `Done` |
+| **T1.1** | US-01 | Dọn cấu trúc repo, khôi phục `LICENSE` & `README.md` ở root, cấu hình `.gitignore`, `.env.example` | Anh Tuấn | 4h | `Done` |
+| **T1.2** | US-01 | Tạo `.github/ISSUE_TEMPLATE/*`, `PULL_REQUEST_TEMPLATE.md` & `.github/workflows/ci.yml` | Anh Tuấn | 4h | `Done` |
+| **T1.3** | US-01 | Soạn `SCM_PLAN.md` (CI, 5 Baselines, Git Flow, SemVer, Change Control) & `CHANGELOG.md` | Anh Tuấn | 4h | `Done` |
 | **T1.4** | US-01 | Soạn `PROJECT_MANAGEMENT_PLAN.md` (4P, WBS 4 Sprint, Gantt, Task Network, Risk-RMMM) | Quân | 8h | `Done` |
 | **T1.5** | US-01 | Soạn `PRODUCT_BACKLOG.md` (Epics, 22 User Stories MoSCoW, Sprint 1 Backlog, Burndown) | Quân | 6h | `Done` |
 | **T1.6** | US-02 | Khảo sát nghiệp vụ & phân tích/thương lượng yêu cầu (BR vs UR, 4 Actors, MoSCoW) | Nghĩa, Khôi | 6h | `Done` |
