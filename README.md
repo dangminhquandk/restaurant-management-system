@@ -4,7 +4,7 @@
 > **Giảng viên hướng dẫn:** TS. Nguyễn Nhất Hải  
 > **Phương pháp phát triển:** Agile / Scrum (4 Sprint — 8 tuần) kết hợp 5 Đường cơ sở SCM cứng  
 > **Mô hình kiến trúc:** Modular Monolith phân tầng (Controller – Service – Domain – Repository) + Event-Driven (WebSocket STOMP)  
-> **Phiên bản phát hành hiện tại:** `v1.0.0` *(Baseline `BL-05` — Final Production Release)*
+> **Phiên bản phát hành hiện tại:** `v1.1.0` *(Pre-Demo Hardening Release trên nền Baseline `BL-05`)*
 
 ---
 
@@ -31,8 +31,8 @@ Hệ thống tuân thủ nguyên lý **SOLID**, **High Cohesion – Loose Coupli
 | :--- | :--- |
 | **Backend** | Java 17 bytecode, Spring Boot 3.3.5 (Web, Data JPA, Security + Stateless JWT HS256, WebSocket STOMP, Actuator), Flyway, SpringDoc OpenAPI 3 |
 | **Frontend** | React 18.3, TypeScript 5.6, Vite 5.4, TailwindCSS 3.4, `@stomp/stompjs` (10s heartbeat + auto-reconnect resync), `qrcode.react` |
-| **Database** | PostgreSQL 16 (chuẩn hóa 3NF gồm 10 bảng, chỉ mục một phần chống trùng đơn mở, cột `version` cho Optimistic Locking) |
-| **QA & DevOps** | JUnit 5 + Mockito (`61` tests, cổng cứng `jacoco:check`: **97.7% Line / 90.8% Branch** tầng Service), Vitest (`14` tests), GitHub Actions CI, Multi-stage Docker Compose |
+| **Database** | PostgreSQL 16 (chuẩn hóa 3NF gồm 10 bảng, kiểm soát 1 đơn `OPEN`/bàn qua transaction + `@Version` + chỉ mục kết hợp `idx_orders_status_created_at`) |
+| **QA & DevOps** | JUnit 5 + Mockito (`61` tests, cổng cứng `jacoco:check`: **97.7% Line / 87.4% Branch** tầng Service; **100% / 100%** `domain.state`, `domain.payment`, `service.mapper`), Vitest (`15` tests), GitHub Actions CI, Multi-stage Docker Compose |
 
 ---
 
@@ -96,6 +96,6 @@ docker compose -p rms ps
 # Backend: Chạy toàn bộ 61 bài kiểm thử JUnit 5 + kiểm tra cổng cứng JaCoCo (Line >= 80%, Branch >= 75%)
 cd backend && ./mvnw -B clean verify
 
-# Frontend: Kiểm tra ESLint + 14 bài kiểm thử Vitest + đóng gói TypeScript/Vite
+# Frontend: Kiểm tra ESLint + 15 bài kiểm thử Vitest + đóng gói TypeScript/Vite
 cd frontend && npm run lint && npm test -- --run && npm run build
 ```

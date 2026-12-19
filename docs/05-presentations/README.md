@@ -1,4 +1,4 @@
-# HỒ SƠ BÁO CÁO TỔNG KẾT, MINH HỌA E2E & BẢO VỆ ĐỒ ÁN (BL-05: v1.0.0)
+# HỒ SƠ BÁO CÁO TỔNG KẾT, MINH HỌA E2E & BẢO VỆ ĐỒ ÁN (BL-05: v1.1.0)
 
 > **Học phần:** IT3180 — Nhập môn Công nghệ Phần mềm | **GVHD:** TS. Nguyễn Nhất Hải  
 > **Đề tài:** Hệ thống Quản lý Nhà hàng Thực tế (*Restaurant Management System — Nhóm 1*)
@@ -14,14 +14,16 @@
    - Phân tích lớp `Boundary – Control – Entity`, Máy trạng thái hữu hạn và chuẩn hóa CSDL `3NF`.
    - Thiết kế kiến trúc phân tầng, 4 quyết định `ADR`, 3 mẫu thiết kế GoF (`Strategy`, `State`, `Observer`), Từ điển dữ liệu **6 cột** cho cả 10 bảng PostgreSQL và thiết kế giao diện cảm ứng trực quan cho POS & KDS.
    - Thống kê xây dựng, tái cấu trúc Chương 8 (`PR #8`, `PR #9`) và **8 hình chụp giao diện thực tế** từ hệ thống Docker.
-   - Kết quả kiểm thử hộp trắng JaCoCo (**97.7% Line / 90.8% Branch**), hộp đen và Biểu quản lý bảo trì **6 cột** chuẩn Chương 9.
+   - Kết quả kiểm thử hộp trắng JaCoCo (**97.7% Line / 87.4% Branch**), hộp đen và Biểu quản lý bảo trì **6 cột** chuẩn Chương 9.
    - Hướng dẫn cài đặt 1 lệnh `docker compose -p rms up -d --build` và hướng dẫn sử dụng theo vai trò.
 
-2. **[DEFENSE_PLAYBOOK_QNA.md](DEFENSE_PLAYBOOK_QNA.md)** — Cẩm nang bảo vệ vấn đáp cuối kỳ:
+2. **[Slide_BTL_IT3180_Nhom1.pdf](Slide_BTL_IT3180_Nhom1.pdf)** (mã nguồn LaTeX: [slides/main.tex](slides/main.tex)) — Bộ slide thuyết trình chính thức 16:9 theo chuẩn nhận diện Đỏ SoICT của ĐH Bách khoa Hà Nội (`HUST-Beamer-Theme`), đồng bộ đầy đủ số liệu phiên bản `v1.1.0`.
+
+3. **[DEFENSE_PLAYBOOK_QNA.md](DEFENSE_PLAYBOOK_QNA.md)** — Cẩm nang bảo vệ vấn đáp cuối kỳ:
    - Bản đồ quyền sở hữu mã nguồn tới mức `file:symbol:line` cho từng thành viên (`Đặng Minh Quân`, `Đào Trần Hoàng Hải`, `Vũ Tuấn Anh`, `Bùi Đại Nghĩa`, `Nguyễn Đăng Khôi`).
    - Kịch bản trình diễn trực tiếp 5 phút và bộ **15 câu hỏi phản biện chuyên sâu** kèm đáp án gãy gọn.
 
-3. **Thư mục `screenshots/`** — Bộ 8 ảnh chụp màn hình thực tế (`1440px`) trích xuất trực tiếp từ phiên kiểm thử E2E trên `http://localhost:3000`:
+4. **Thư mục `screenshots/`** — Bộ 8 ảnh chụp màn hình thực tế (`1440px`) trích xuất trực tiếp từ phiên kiểm thử E2E trên `http://localhost:3000`:
    - `01_login_page.png` — Giao diện đăng nhập & chuyển nhanh tài khoản Demo.
    - `02_pos_floor_map.png` — Sơ đồ bàn thời gian thực 3 khu vực / 20 bàn.
    - `03_pos_order_pad.png` — Màn hình gọi món POS kèm ghi chú `"Ít cay, không hành"`.
@@ -30,3 +32,13 @@
    - `06_pos_vietqr_modal.png` — Hộp thoại thanh toán sinh mã **VietQR động NAPAS 247** (`178.000 ₫`, CRC16 `E986`).
    - `07_admin_dashboard.png` — Biểu đồ thống kê doanh thu & Top 10 món bán chạy.
    - `08_admin_audit_logs.png` — Nhật ký kiểm toán ghi nhận `PAYMENT_CONFIRMED` & `MENU_AVAILABILITY_CHANGED`.
+
+---
+
+## Tài liệu Đề xuất Lưu trữ từ Sprint 1 (Archived)
+
+Các tệp dưới đây được lưu giữ làm vết lịch sử đề xuất đề tài ở giai đoạn đầu (Sprint 1) và **đã được thay thế** bởi báo cáo cuối kỳ `Bao_cao_BTL_IT3180_Nhom1_Final.docx` cùng bộ slide `Slide_BTL_IT3180_Nhom1.pdf` (`v1.1.0`):
+- `Bao_cao_de_xuat_de_tai_IT3180.docx` — Báo cáo đề xuất đề tài Sprint 1.
+- `canva_ai_slides.md` — Phác thảo slide đề xuất ban đầu.
+- `kich_ban_thuyet_trinh_chi_tiet.md` — Kịch bản thuyết trình đề xuất Sprint 1.
+- `slide_outline_presentation.md` — Dàn ý slide đề xuất Sprint 1.

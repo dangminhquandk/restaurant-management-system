@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Eye, Printer, RefreshCw, X } from 'lucide-react';
+import { adminApi } from '../../api/adminApi';
 import { orderApi } from '../../api/orderApi';
 import { OrderItemStatusBadge, OrderStatusBadge } from '../../components/StatusBadge';
 import { useToast } from '../../store/ToastContext';
@@ -29,6 +30,24 @@ export function OrderHistoryPage() {
 
   const [selectedOrder, setSelectedOrder] = useState<OrderDto | null>(null);
   const [detailLoadingId, setDetailLoadingId] = useState<number | null>(null);
+  const [restaurantName, setRestaurantName] = useState('Nhà Hàng Bách Khoa Bistro');
+
+  useEffect(() => {
+    let active = true;
+    adminApi
+      .getSettings()
+      .then((settings) => {
+        if (active && settings?.restaurantName) {
+          setRestaurantName(settings.restaurantName);
+        }
+      })
+      .catch(() => {
+        // Fallback default restaurant name
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadOrders = useCallback(async () => {
     if (fromDate && toDate && fromDate > toDate) {
@@ -131,9 +150,9 @@ export function OrderHistoryPage() {
               className="mt-1 block min-h-[48px] w-full rounded-xl border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-900 focus:border-bistro focus:outline-none"
             >
               <option value="">Tất cả trạng thái</option>
-              <option value="PAID">Đã thanh toán (PAID)</option>
-              <option value="OPEN">Đang mở (OPEN)</option>
-              <option value="CANCELLED">Đã hủy (CANCELLED)</option>
+              <option value="PAID">Đã thanh toán</option>
+              <option value="OPEN">Đang phục vụ</option>
+              <option value="CANCELLED">Đã hủy</option>
             </select>
           </label>
 
@@ -147,7 +166,7 @@ export function OrderHistoryPage() {
             >
               <option value="">Mọi phương thức</option>
               <option value="VIETQR">VietQR NAPAS 247</option>
-              <option value="CASH">Tiền mặt (CASH)</option>
+              <option value="CASH">Tiền mặt</option>
             </select>
           </label>
         </section>
@@ -260,27 +279,43 @@ export function OrderHistoryPage() {
               </div>
 
               <div className="space-y-2">
-                {selectedOrder.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-sm"
-                  >
-                    <div>
-                      <span className="font-bold text-stone-900 tabular-nums">
-                        {item.quantity}× {item.menuItemName}
-                      </span>
-                      {item.note && (
-                        <p className="text-xs text-amber-800">Ghi chú: {item.note}</p>
-                      )}
+                {selectedOrder.items.map((item) => {
+                  const isCancelled = item.status === 'CANCELLED';
+                  return (
+                    <div
+                      key={item.id}
+                      className={`flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-sm ${
+                        isCancelled ? 'opacity-55' : ''
+                      }`}
+                    >
+                      <div>
+                        <span
+                          className={`font-bold text-stone-900 tabular-nums ${
+                            isCancelled ? 'line-through' : ''
+                          }`}
+                        >
+                          {item.quantity}× {item.menuItemName}
+                        </span>
+                        {item.note && (
+                          <p className="text-xs text-amber-800">Ghi chú: {item.note}</p>
+                        )}
+                        {isCancelled && item.cancelReason && (
+                          <p className="text-xs text-rose-700">Lý do hủy: {item.cancelReason}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <OrderItemStatusBadge status={item.status} />
+                        <span
+                          className={`font-bold text-stone-900 tabular-nums ${
+                            isCancelled ? 'line-through' : ''
+                          }`}
+                        >
+                          {formatVnd(item.unitPrice * item.quantity)}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <OrderItemStatusBadge status={item.status} />
-                      <span className="font-bold text-stone-900 tabular-nums">
-                        {formatVnd(item.unitPrice * item.quantity)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 text-sm space-y-1">
@@ -292,7 +327,11 @@ export function OrderHistoryPage() {
                   <>
                     <div className="flex justify-between text-xs text-stone-600">
                       <span>Phương thức:</span>
-                      <span className="font-bold">{selectedOrder.payment.method}</span>
+                      <span className="font-bold">
+                        {selectedOrder.payment.method === 'VIETQR'
+                          ? 'VietQR NAPAS'
+                          : 'Tiền mặt'}
+                      </span>
                     </div>
                     <div className="flex justify-between text-xs text-stone-600">
                       <span>Khách đưa / Tiền thừa:</span>
@@ -331,7 +370,9 @@ export function OrderHistoryPage() {
         )}
       </div>
 
-      {selectedOrder && <PrintableReceipt order={selectedOrder} />}
+      {selectedOrder && (
+        <PrintableReceipt order={selectedOrder} restaurantName={restaurantName} />
+      )}
     </>
   );
 }

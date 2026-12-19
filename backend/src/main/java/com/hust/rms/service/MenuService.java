@@ -82,6 +82,7 @@ public class MenuService {
         Category category = findCategoryOrThrow(request.categoryId());
 
         BigDecimal previousPrice = item.getPrice();
+        boolean previousAvailable = Boolean.TRUE.equals(item.getIsAvailable());
         item.setCategory(category);
         item.setName(request.name().trim());
         item.setPrice(request.price());
@@ -103,6 +104,14 @@ public class MenuService {
                         saved.getPrice().toPlainString()
                 )
         );
+        boolean nextAvailable = Boolean.TRUE.equals(saved.getIsAvailable());
+        if (previousAvailable != nextAvailable) {
+            eventPublisher.publishEvent(MenuAvailabilityChangedEvent.of(
+                    saved.getId(),
+                    saved.getName(),
+                    nextAvailable
+            ));
+        }
         return DtoMapper.toMenuItemDto(saved);
     }
 
@@ -111,14 +120,19 @@ public class MenuService {
         MenuItem item = findActiveMenuItemOrThrow(id);
         item.setDeletedAt(Instant.now());
         item.setIsAvailable(Boolean.FALSE);
-        menuItemRepository.saveAndFlush(item);
+        MenuItem saved = menuItemRepository.saveAndFlush(item);
 
         auditLogService.logCurrentActor(
                 "MENU_ITEM_SOFT_DELETED",
                 "MENU_ITEMS",
-                item.getId(),
-                String.format("Xóa mềm món '%s' để bảo toàn lịch sử hóa đơn", item.getName())
+                saved.getId(),
+                String.format("Xóa mềm món '%s' để bảo toàn lịch sử hóa đơn", saved.getName())
         );
+        eventPublisher.publishEvent(MenuAvailabilityChangedEvent.of(
+                saved.getId(),
+                saved.getName(),
+                false
+        ));
     }
 
     @Transactional

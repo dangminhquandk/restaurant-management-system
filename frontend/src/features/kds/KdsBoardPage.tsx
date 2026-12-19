@@ -141,6 +141,12 @@ export function KdsBoardPage() {
           message: `Mã đơn ${event.orderCode} vừa gửi món xuống bếp.`,
           variant: 'info',
         });
+      } else if (event?.eventType === 'ITEM_CANCELLED') {
+        showToast({
+          title: `Món vừa bị hủy — Bàn ${event.tableName}`,
+          message: `Đơn ${event.orderCode} có món vừa hủy — vui lòng kiểm tra lại phiếu bếp.`,
+          variant: 'warning',
+        });
       }
       void loadQueue(true);
     },
@@ -148,6 +154,11 @@ export function KdsBoardPage() {
       void loadQueue(true);
     }
   );
+
+  // Sync KDS queue when tables are transferred, merged, or settled early
+  useStompSubscription('/topic/tables', () => {
+    void loadQueue(true);
+  });
 
   // Sync out-of-stock drawer live when /topic/menu/availability fires
   useStompSubscription<MenuAvailabilityStompEvent>('/topic/menu/availability', (event) => {
@@ -629,7 +640,13 @@ export function KdsBoardPage() {
               Hủy món &ldquo;{cancellingItem.menuItemName}&rdquo; (Bàn {cancellingItem.tableName})?
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              Nhập lý do hủy món để thông báo cho nhân viên phục vụ và ghi nhận nhật ký kiểm toán.
+              Lý do hủy món{' '}
+              {cancellingItem.status === 'COOKING' ? (
+                <span className="font-bold text-rose-400">(Bắt buộc *)</span>
+              ) : (
+                <span className="text-slate-400">(Không bắt buộc)</span>
+              )}{' '}
+              — ghi nhận để thông báo phục vụ và lưu nhật ký kiểm toán.
             </p>
             <input
               type="text"

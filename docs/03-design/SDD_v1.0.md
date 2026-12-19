@@ -77,9 +77,9 @@ Theo chuẩn phân tích hướng đối tượng của học phần IT3180 (Ch�
 ### 3.1 Tổ chức Gói Mã nguồn (`Package Diagram`) & High Cohesion – Loose Coupling
 ```text
 com.hust.rms
-├── config/          # Cấu hình hạ tầng (SecurityConfig, WebSocketConfig, OpenApiConfig, CorsConfig)
+├── config/          # Cấu hình hạ tầng (SecurityConfig, WebSocketConfig, OpenApiConfig)
 ├── security/        # Xác thực JWT stateless (JwtService, JwtAuthenticationFilter, RmsUserPrincipal)
-├── common/          # Xử lý ngoại lệ tập trung, chuẩn hóa tiếng Việt, Crc16Util, EmvCoTlvBuilder
+├── common/          # Xử lý ngoại lệ tập trung, chuẩn hóa tiếng Việt, Crc16Util, EmvCoVietQrBuilder
 ├── dto/             # Các Java record bất biến cho Request/Response (tách biệt hoàn toàn khỏi Entity)
 ├── domain/
 │   ├── entity/      # 10 lớp JPA Entity ánh xạ bảng CSDL 3NF
@@ -100,8 +100,8 @@ com.hust.rms
 classDiagram
     class PaymentService {
         -Map~PaymentMethod, PaymentStrategy~ strategies
-        +previewVietQr(Long orderId) VietQrPreviewResponse
-        +confirmPayment(Long orderId, ConfirmPaymentRequest req) PaymentResponse
+        +previewVietQr(Long orderId) VietQrPreviewDto
+        +confirmPayment(Long orderId, ConfirmPaymentRequest req) PaymentDto
     }
     class PaymentStrategy {
         <<interface>>
@@ -115,7 +115,7 @@ classDiagram
     class VietQRPaymentStrategy {
         -SettingService settingService
         +method() PaymentMethod
-        +buildDynamicPayload(Order order) VietQrPreviewResponse
+        +buildDynamicPayload(Order order) VietQrPreviewDto
         +process(Order order, ConfirmPaymentRequest req) PaymentComputation
     }
     PaymentService --> PaymentStrategy : "uses (DIP/OCP)"
@@ -264,11 +264,23 @@ Toàn bộ lược đồ đạt chuẩn **3NF** (mọi thuộc tính không khó
 | `status` | `VARCHAR` | 20 | `NOT NULL`, `CHECK` | `COMPLETED` \| `VOIDED` | Trạng thái giao dịch |
 | `paid_at` | `TIMESTAMPTZ` | 8 bytes | `NOT NULL`, `DEFAULT now()` | ISO-8601 UTC | Thời điểm thanh toán |
 
-### 4.9 Bảng `audit_logs` & `system_settings`
-| Bảng | Trường chính | Kiểu & Ràng buộc | Mục đích thiết kế |
-| :--- | :--- | :--- | :--- |
-| **`audit_logs`** | `id` (PK), `actor_id` (FK), `action` (`VARCHAR(80)`), `target_type` (`VARCHAR(50)`), `target_id` (`BIGINT`), `detail` (`TEXT`), `created_at` (`TIMESTAMPTZ`) | `NOT NULL` trên `action`, `target_type`, `created_at` | Lưu vết chống thất thoát khi hủy món `COOKING`, đổi giá món, khóa tài khoản, xác nhận thanh toán (`FR-03`, `US-20`). |
-| **`system_settings`** | `setting_key` (`VARCHAR(100)` PK), `setting_value` (`TEXT NOT NULL`), `updated_at` (`TIMESTAMPTZ`) | Khóa chính tự nhiên `setting_key` | Lưu `RESTAURANT_NAME`, `VIETQR_BANK_BIN`, `VIETQR_ACCOUNT_NUMBER`, `VIETQR_ACCOUNT_NAME` để cấu hình linh hoạt. |
+### 4.9 Bảng `audit_logs` (Nhật ký kiểm toán)
+| Tên trường | Kiểu dữ liệu | Kích thước | Ràng buộc | Khuôn dạng | Ghi chú |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| `id` | `BIGSERIAL` | 8 bytes | `PK`, `NOT NULL` | Số nguyên tăng | Khóa chính |
+| `actor_id` | `BIGINT` | 8 bytes | `FK -> users.id`, Nullable | Số nguyên | Nhân viên thực hiện (`NULL` nếu hệ thống) |
+| `action` | `VARCHAR` | 80 | `NOT NULL` | Chữ hoa gạch dưới | Mã hành động (`ORDER_VOIDED`, `PAYMENT_CONFIRMED`...) |
+| `target_type` | `VARCHAR` | 50 | `NOT NULL` | Chữ hoa | Loại đối tượng (`ORDERS`, `MENU_ITEMS`...) |
+| `target_id` | `BIGINT` | 8 bytes | Nullable | Số nguyên | ID bản ghi bị tác động |
+| `detail` | `TEXT` | Không giới hạn | Nullable | UTF-8 | Mô tả chi tiết dữ liệu cũ/mới |
+| `created_at` | `TIMESTAMPTZ` | 8 bytes | `NOT NULL`, `DEFAULT now()` | ISO-8601 UTC | Thời điểm ghi nhận |
+
+### 4.10 Bảng `system_settings` (Cấu hình hệ thống & VietQR động)
+| Tên trường | Kiểu dữ liệu | Kích thước | Ràng buộc | Khuôn dạng | Ghi chú |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| `setting_key` | `VARCHAR` | 100 | `PK`, `NOT NULL` | Chữ hoa gạch dưới | `RESTAURANT_NAME`, `VIETQR_BANK_BIN`, `VIETQR_ACCOUNT_NUMBER`, `VIETQR_ACCOUNT_NAME` |
+| `setting_value` | `TEXT` | Không giới hạn | `NOT NULL` | UTF-8 / ASCII | Giá trị cấu hình hiện hành |
+| `updated_at` | `TIMESTAMPTZ` | 8 bytes | `NOT NULL`, `DEFAULT now()` | ISO-8601 UTC | Thời điểm cập nhật gần nhất |
 
 ---
 
@@ -309,10 +321,11 @@ Toàn bộ lược đồ đạt chuẩn **3NF** (mọi thuộc tính không khó
 | **Menu** | `PATCH /api/v1/menu-items/{id}/availability` | `KITCHEN`, `ADMIN` | `{ isAvailable: boolean }` | `MenuItemDto` | `404` không tìm thấy (`FR-15`) |
 | **Orders** | `GET /api/v1/tables/{tableId}/active-order` | `STAFF`, `ADMIN` | — | `OrderDto` (kèm `items[]` & `payment`) | `404` nếu bàn chưa có đơn `OPEN` |
 | **Orders** | `GET /api/v1/orders` | `STAFF`, `ADMIN` | `?status=&from=YYYY-MM-DD&to=YYYY-MM-DD&method=` | `OrderSummaryDto[]`: `[{ id, orderCode, tableName, staffName, status, totalAmount, paymentMethod, createdAt, closedAt }]` | `400` nếu `from > to` (`FR-18`) |
-| **Orders** | `GET /api/v1/orders/{id}` | `STAFF`, `KITCHEN`, `ADMIN` | — | `OrderDto`: `{ id, orderCode, tableId, tableName, areaName, staffId, staffName, status, totalAmount, version, createdAt, closedAt, items: OrderItemDto[], payment: PaymentDto \| null }` | `404` |
+| **Orders** | `GET /api/v1/orders/{id}` | `STAFF`, `ADMIN` | — | `OrderDto`: `{ id, orderCode, tableId, tableName, areaName, staffId, staffName, status, totalAmount, version, createdAt, closedAt, items: OrderItemDto[], payment: PaymentDto \| null }` | `403` với `KITCHEN`; `404` không tìm thấy |
 | **Orders** | `POST /api/v1/orders/{id}/items` | `STAFF`, `ADMIN` | `{ items: [{ menuItemId, quantity, note }] }` | `201 Created` → `OrderDto` | `422` nếu có món `isAvailable=false` (`FR-09`, `FR-10`) |
 | **Orders** | `POST /api/v1/orders/{id}/items/{itemId}/cancel` | `STAFF`, `KITCHEN`, `ADMIN` | `{ reason?: string }` | `OrderDto` | `403` nếu `STAFF` hủy món `COOKING`; `400` nếu thiếu lý do hoặc đã `READY`/`SERVED` (`FR-11`) |
-| **Orders** | `POST /api/v1/orders/{id}/request-payment` | `STAFF`, `ADMIN` | — | `OrderDto` (chuyển bàn sang `WAITING_PAYMENT`) | `400` |
+| **Orders** | `POST /api/v1/orders/{id}/request-payment` | `STAFF`, `ADMIN` | — | `OrderDto` (chuyển bàn sang `WAITING_PAYMENT`) | `400` nếu đơn `0 ₫` hoặc không `OPEN` |
+| **Orders** | `POST /api/v1/orders/{id}/void` | `STAFF`, `ADMIN` | — | `OrderDto` (`status = "CANCELLED"`, giải phóng bàn về `AVAILABLE`) | `409` nếu còn món chưa hủy hoặc đơn không `OPEN` (`UC-10 3a`) |
 | **KDS** | `GET /api/v1/kds/items` | `KITCHEN`, `STAFF`, `ADMIN` | — | `KdsItemDto[]`: `[{ id, orderId, orderCode, tableId, tableName, areaName, menuItemId, menuItemName, batchNo, quantity, note, status, createdAt, updatedAt }]` *(FIFO `createdAt ASC`)* | — |
 | **KDS** | `PATCH /api/v1/kds/items/{itemId}/status` | `KITCHEN`, `STAFF`, `ADMIN` | `{ status: "COOKING" \| "READY" \| "SERVED" }` | `KdsItemDto` | `400` nếu vi phạm State Machine (`FR-13`) |
 | **Payment** | `POST /api/v1/orders/{id}/payments/vietqr-preview` | `STAFF`, `ADMIN` | — | `VietQrPreviewDto`: `{ orderId, orderCode, amount, bankBin, accountNumber, accountName, addInfo, qrPayload }` | `400` nếu đơn trống `totalAmount == 0` (`FR-17`) |

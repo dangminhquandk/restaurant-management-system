@@ -38,4 +38,4 @@ Chọn **Option 1: Spring WebSocket với Simple In-Memory STOMP Broker (`/ws`),
 - Tách rời hoàn toàn logic nghiệp vụ (`OrderService`, `MenuService`) khỏi tầng truyền thông (`StompBroadcastListener`) — minh chứng điển hình cho **Observer / Pub-Sub Pattern** và nguyên lý **Open-Closed / Single Responsibility**.
 
 ### Tiêu cực & Biện pháp Giảm thiểu
-- **Mất gói tin trong lúc rớt mạng tạm thời:** Khi `@stomp/stompjs` trên React phát hiện kết nối khôi phục (`onConnect` sau lần đứt), client tự động gọi lại REST snapshot (`/api/v1/kds/orders`, `/api/v1/tables`, `/api/v1/menu-items`) để hội tụ trạng thái 100% với PostgreSQL (`RSK-01`).
+- **Mất gói tin trong lúc rớt mạng tạm thời:** Khi `@stomp/stompjs` trên React phát hiện kết nối khôi phục (`onConnect` sau lần đứt), client tự động gọi lại REST snapshot (`/api/v1/kds/items`, `/api/v1/tables`, `/api/v1/menu-items`) để hội tụ trạng thái 100% với PostgreSQL (`RSK-01`).

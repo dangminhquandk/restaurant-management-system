@@ -165,6 +165,7 @@ export interface ToggleAvailabilityRequest {
 // --- Orders, Order Items & Payments ---
 export interface OrderItemDto {
   id: number;
+  orderId?: number;
   menuItemId: number;
   menuItemName: string;
   batchNo: number;
@@ -308,8 +309,8 @@ export interface RevenueReportDto {
 
 export interface AuditLogDto {
   id: number;
-  actorUsername: string;
-  actorFullName: string;
+  actorUsername: string | null;
+  actorFullName: string | null;
   action: string;
   targetType: string;
   targetId: number | null;
