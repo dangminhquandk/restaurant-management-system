@@ -1,4 +1,4 @@
-# HỒ SƠ BÁO CÁO TỔNG KẾT, MINH HỌA E2E & BẢO VỆ ĐỒ ÁN (BL-05: v1.1.0)
+# HỒ SƠ BÁO CÁO TỔNG KẾT, MINH HỌA E2E & BẢO VỆ ĐỒ ÁN (BL-05: v1.1.1)
 
 > **Học phần:** IT3180 — Nhập môn Công nghệ Phần mềm | **GVHD:** TS. Nguyễn Nhất Hải  
 > **Đề tài:** Hệ thống Quản lý Nhà hàng Thực tế (*Restaurant Management System — Nhóm 1*)
@@ -17,13 +17,15 @@
    - Kết quả kiểm thử hộp trắng JaCoCo (**97.7% Line / 87.4% Branch**), hộp đen và Biểu quản lý bảo trì **6 cột** chuẩn Chương 9.
    - Hướng dẫn cài đặt 1 lệnh `docker compose -p rms up -d --build` và hướng dẫn sử dụng theo vai trò.
 
-2. **[Slide_BTL_IT3180_Nhom1.pdf](Slide_BTL_IT3180_Nhom1.pdf)** (mã nguồn LaTeX: [slides/main.tex](slides/main.tex)) — Bộ slide thuyết trình chính thức 16:9 theo chuẩn nhận diện Đỏ SoICT của ĐH Bách khoa Hà Nội (`HUST-Beamer-Theme`), đồng bộ đầy đủ số liệu phiên bản `v1.1.0`.
+2. **[Slide_BTL_IT3180_Nhom1.pdf](Slide_BTL_IT3180_Nhom1.pdf)** & **[Slide_BTL_IT3180_Nhom1.pptx](Slide_BTL_IT3180_Nhom1.pptx)** (mã nguồn LaTeX: [slides/main.tex](slides/main.tex)) — Bộ slide thuyết trình chính thức 16:9 theo chuẩn nhận diện Đỏ SoICT của ĐH Bách khoa Hà Nội (`HUST-Beamer-Theme`), đồng bộ đầy đủ số liệu phiên bản `v1.1.1`; bản `.pptx` kèm **Speaker Notes tiếng Việt** cho cả 23 trang.
 
-3. **[DEFENSE_PLAYBOOK_QNA.md](DEFENSE_PLAYBOOK_QNA.md)** — Cẩm nang bảo vệ vấn đáp cuối kỳ:
+3. **[Demo_He_Thong_IT3180_Nhom1.mp4](Demo_He_Thong_IT3180_Nhom1.mp4)** — Video demo trực tiếp hệ thống chạy Docker (`< 05:00`, Full HD `1920×1080`, thuyết minh tiếng Việt + phụ đề), trình diễn xuyên suốt `Đăng nhập → Sơ đồ bàn → Song hành POS/KDS thời gian thực → Báo hết món & Hủy món RBAC → VietQR động EMVCo → Admin Dashboard & Audit Log`.
+
+4. **[DEFENSE_PLAYBOOK_QNA.md](DEFENSE_PLAYBOOK_QNA.md)** — Cẩm nang bảo vệ vấn đáp cuối kỳ:
    - Bản đồ quyền sở hữu mã nguồn tới mức `file:symbol:line` cho từng thành viên (`Đặng Minh Quân`, `Đào Trần Hoàng Hải`, `Vũ Anh Tuấn`, `Bùi Đại Nghĩa`, `Nguyễn Đăng Khôi`).
    - Kịch bản trình diễn trực tiếp 5 phút và bộ **15 câu hỏi phản biện chuyên sâu** kèm đáp án gãy gọn.
 
-4. **Thư mục `screenshots/`** — Bộ 8 ảnh chụp màn hình thực tế (`1440px`) trích xuất trực tiếp từ phiên kiểm thử E2E trên `http://localhost:3000`:
+5. **Thư mục `screenshots/`** — Bộ 8 ảnh chụp màn hình thực tế (`1440px`) trích xuất trực tiếp từ phiên kiểm thử E2E trên `http://localhost:3000`:
    - `01_login_page.png` — Giao diện đăng nhập & chuyển nhanh tài khoản Demo.
    - `02_pos_floor_map.png` — Sơ đồ bàn thời gian thực 3 khu vực / 20 bàn.
    - `03_pos_order_pad.png` — Màn hình gọi món POS kèm ghi chú `"Ít cay, không hành"`.
@@ -37,7 +39,7 @@
 
 ## Tài liệu Đề xuất Lưu trữ từ Sprint 1 (Archived)
 
-Các tệp dưới đây được lưu giữ làm vết lịch sử đề xuất đề tài ở giai đoạn đầu (Sprint 1) và **đã được thay thế** bởi báo cáo cuối kỳ `Bao_cao_BTL_IT3180_Nhom1_Final.docx` cùng bộ slide `Slide_BTL_IT3180_Nhom1.pdf` (`v1.1.0`):
+Các tệp dưới đây được lưu giữ làm vết lịch sử đề xuất đề tài ở giai đoạn đầu (Sprint 1) và **đã được thay thế** bởi báo cáo cuối kỳ `Bao_cao_BTL_IT3180_Nhom1_Final.docx` cùng bộ slide `Slide_BTL_IT3180_Nhom1.pdf` / `.pptx` (`v1.1.1`):
 - `Bao_cao_de_xuat_de_tai_IT3180.docx` — Báo cáo đề xuất đề tài Sprint 1.
 - `canva_ai_slides.md` — Phác thảo slide đề xuất ban đầu.
 - `kich_ban_thuyet_trinh_chi_tiet.md` — Kịch bản thuyết trình đề xuất Sprint 1.

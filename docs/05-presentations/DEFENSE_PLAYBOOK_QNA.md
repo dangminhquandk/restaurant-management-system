@@ -3,7 +3,7 @@
 > **Học phần:** IT3180 — Nhập môn Công nghệ Phần mềm (Trường CNTT&TT — ĐH Bách khoa Hà Nội)  
 > **Đề tài:** Hệ thống Quản lý Nhà hàng Thực tế (*Restaurant Management System — RMS*)  
 > **Giảng viên hướng dẫn & chấm phản biện:** TS. Nguyễn Nhất Hải  
-> **Phiên bản phát hành:** `BL-05 (v1.1.0 — Pre-Demo Hardening)` — Nhóm 1 (5 thành viên)
+> **Phiên bản phát hành:** `BL-05 (v1.1.1 — Pre-Demo Hardening)` — Nhóm 1 (5 thành viên)
 
 ---
 
@@ -59,7 +59,7 @@ Bảng dưới đây đối chiếu rành mạch vai trò quy trình CNPM và ph
 
 ## 2. Kịch bản Demo Live 5 Phút Không Chết Sân Khấu
 
-1. **Phút 0:00 – 0:45 (Hạ tầng & SCM):** Mở `docker compose -p rms ps` chứng minh 3 container (`rms-postgres`, `rms-backend`, `rms-frontend`) đều `healthy`, mở nhanh GitHub Releases `v0.1.0-srs -> v0.2.0-design -> v0.3.0-alpha -> v0.9.0-rc -> v1.0.0 -> v1.1.0`.
+1. **Phút 0:00 – 0:45 (Hạ tầng & SCM):** Mở `docker compose -p rms ps` chứng minh 3 container (`rms-postgres`, `rms-backend`, `rms-frontend`) đều `healthy`, mở nhanh GitHub Releases `v0.1.0-srs -> v0.2.0-design -> v0.3.0-alpha -> v0.9.0-rc -> v1.0.0 -> v1.1.1`.
 2. **Phút 0:45 – 2:00 (Song hành POS & KDS Realtime):** Chia đôi màn hình: bên trái đăng nhập `staff1/staff123` (`/pos/tables`), bên phải đăng nhập `kitchen1/kitchen123` (`/kds`). Mở bàn `T1-01`, chọn 3 món kèm ghi chú `"Ít cay, không hành"`, bấm **Gửi bếp ngay** → bên KDS nổ thẻ vàng tức thì (`< 1s`) kèm tiếng chuông.
 3. **Phút 2:00 – 3:00 (Khóa Hết Món 2 chiều & Quy tắc Hủy món RBAC):** Trên KDS chuyển 1 món sang `COOKING`, 1 món sang `READY`, sau đó mở **Báo Hết Món** gạt tắt 1 món → bên POS hiện toast cảnh báo và khóa thẻ món `"Tạm hết"` ngay mà không mất giỏ đang chọn. Thử dùng `staff1` hủy món đang `COOKING` để chứng minh hệ thống chặn `403 Forbidden`.
 4. **Phút 3:00 – 4:15 (VietQR Động EMVCo & Dọn bàn):** Tại POS bấm **Thanh toán** → chọn tab **VietQR NAPAS**, mời giảng viên dùng ứng dụng ngân hàng trên điện thoại quét trực tiếp màn hình để kiểm chứng tự điền đúng số tiền và nội dung `THANHTOAN ORD-...`. Bấm **Xác nhận đã nhận tiền** → bàn chuyển sang `CLEANING` → bấm **Xác nhận dọn xong** về `AVAILABLE`.

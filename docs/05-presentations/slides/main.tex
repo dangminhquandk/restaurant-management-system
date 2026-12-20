@@ -64,11 +64,11 @@
   ]{#2};%
 }
 
-%% Thông tin đề tài (khớp 100% báo cáo BTL cuối kỳ & Release v1.1.0)
-\title[Hệ thống Quản lý Nhà hàng Thực tế (IT3180)]{%
+%% Thông tin đề tài (khớp 100% báo cáo BTL cuối kỳ & Release v1.1.1)
+\title[Hệ thống Quản lý Nhà hàng Thực tế (IT3180)]{\texorpdfstring{%
   {\fontsize{8.2}{10}\selectfont\normalfont BÁO CÁO BÀI TẬP LỚN --- NHẬP MÔN CNPM (IT3180)}\\[2pt]
   {\fontsize{13.5}{16}\selectfont\bfseries Hệ thống Quản lý Nhà hàng Thực tế\\(Restaurant Management System)}%
-}
+}{BÁO CÁO BÀI TẬP LỚN - NHẬP MÔN CNPM (IT3180): Hệ thống Quản lý Nhà hàng Thực tế (Restaurant Management System)}}
 \subtitle{POS phục vụ -- Màn hình Bếp KDS thời gian thực -- VietQR động}
 \author[Nhóm 1]{\texorpdfstring{%
   \vspace{-0.85em}%
@@ -83,7 +83,7 @@
   }%
 }{Nhóm 1 (5 thành viên) -- GVHD: TS. Nguyễn Nhất Hải}}
 \institute{\vspace{-0.2em}{\fontsize{7.1}{8.5}\selectfont Trường Công nghệ Thông tin và Truyền thông, ĐHBK Hà Nội}}
-\date{\vspace{-0.2em}{\fontsize{6.8}{8}\selectfont\hustdate{19}{12}{2026}}}
+\date{\vspace{-0.2em}{\fontsize{6.8}{8}\selectfont\hustdate{20}{12}{2026}}}
 
 \begin{document}
 
@@ -173,7 +173,7 @@
       \node[bl, right=0.3cm of b1] (b2) {\textbf{\color{HUSTRed}BL-02: v0.2.0-design}\\Tuần 3 (PR \#2)\\SDD, 4 ADRs, DDL 3NF};
       \node[bl, right=0.3cm of b2] (b3) {\textbf{\color{HUSTRed}BL-03: v0.3.0-alpha}\\Tuần 4 (PR \#4)\\JWT, POS, Admin CRUD};
       \node[bl, right=0.3cm of b3] (b4) {\textbf{\color{HUSTRed}BL-04: v0.9.0-rc}\\Tuần 6 (PR \#6)\\STOMP KDS, VietQR};
-      \node[bl, fill=HUSTRed, text=white, right=0.3cm of b4] (b5) {\textbf{BL-05: v1.1.0}\\Tuần 8 (PR \#11--\#16)\\JaCoCo, Docker, Báo cáo};
+      \node[bl, fill=HUSTRed, text=white, right=0.3cm of b4] (b5) {\textbf{BL-05: v1.1.1}\\Tuần 8 (PR \#11--\#18)\\JaCoCo, Docker, Báo cáo};
       \draw[ar] (b1) -- (b2);
       \draw[ar] (b2) -- (b3);
       \draw[ar] (b3) -- (b4);
@@ -295,7 +295,7 @@
       \node[bebox, draw=RmsAmber, fill=RmsAmber!12, below=0.4cm of dom] (evt) {\textbf{STOMP Broker}\\\tiny\texttt{AFTER\_COMMIT}\\Event Listener};
 
       % DB Tier
-      \node[dbbox, right=0.75cm of evt, yshift=-0.45cm] (db) {PostgreSQL 16\\{\tiny\normalfont 10 bảng 3NF}\\{\tiny\normalfont Flyway V1 + V2}};
+      \node[dbbox, right=0.75cm of evt, yshift=-0.45cm] (db) {PostgreSQL 16\\{\tiny\normalfont 10 bảng 3NF}\\{\tiny\normalfont Flyway V1--V3}};
 
       % Container backgrounds drawn behind nodes!
       \begin{pgfonlayer}{background}
@@ -362,7 +362,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Thiết kế CSDL Chuẩn hóa 3NF (10 Bảng PostgreSQL 16)}{Quản lý phiên bản lược đồ bằng Flyway (\texttt{V1\_\_init\_schema.sql}, \texttt{V2\_\_seed\_data.sql}) \& Hibernate \texttt{validate}}
+\begin{frame}{Thiết kế CSDL Chuẩn hóa 3NF (10 Bảng PostgreSQL 16)}{Quản lý phiên bản lược đồ bằng Flyway (\texttt{V1\_\_init\_schema.sql}, \texttt{V2\_\_seed\_data.sql}, \texttt{V3}) \& Hibernate \texttt{validate}}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.51\textwidth}
       {\footnotesize\textbf{Phân nhóm 10 bảng 3NF (từ điển 6 cột trong SDD)}}\vspace{4pt}
@@ -583,13 +583,13 @@
 %% =============================================================================
 \section[Demo \& Kết luận]{Demo hệ thống \& Kết luận}
 
-\begin{frame}{Kịch bản Demo 5 phút \& Hướng phát triển}{Tổng kết kết quả bàn giao đồ án IT3180 --- Nhóm 1 (Release \texttt{v1.1.0})}
+\begin{frame}{Kịch bản Demo 5 phút \& Hướng phát triển}{Tổng kết kết quả bàn giao đồ án IT3180 --- Nhóm 1 (Release \texttt{v1.1.1})}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.51\textwidth}
       \textbf{\small 5 bước trình diễn xuyên suốt (Video \& Live Demo)}\vspace{4pt}
       \scriptsize
       \begin{enumerate}\setlength{\itemsep}{4.5pt}
-        \item \textbf{Khởi chạy Docker:} \texttt{docker compose -p rms ps} xác nhận 3 dịch vụ \texttt{healthy} + Release \texttt{v1.1.0}.
+        \item \textbf{Khởi chạy Docker:} \texttt{docker compose -p rms ps} xác nhận 3 dịch vụ \texttt{healthy} + Release \texttt{v1.1.1}.
         \item \textbf{Song hành POS -- KDS:} Mở bàn \texttt{T1-01}, chọn món kèm ghi chú $\to$ KDS nổ thẻ FIFO tức thì kèm chuông báo.
         \item \textbf{Khóa hết món \& Hủy món RBAC:} KDS gạt \emph{Hết món} khóa POS $<1$\,s; thử dùng \texttt{staff1} hủy món đang \texttt{COOKING} bị chặn \texttt{403}.
         \item \textbf{Thanh toán VietQR động:} Quét trực tiếp mã QR bằng app ngân hàng tự điền đúng tiền \& nội dung đơn $\to$ dọn bàn về \texttt{AVAILABLE}.
@@ -629,7 +629,7 @@
   \vspace{1.2em}
   {\large\bfseries\color{HUSTYellow} Q \& A\par}
   \vspace{1.4em}
-  {\footnotesize\color{white!85} Mã nguồn \& Hồ sơ phát hành (\textbf{v1.1.0}):\\
+  {\footnotesize\color{white!85} Mã nguồn \& Hồ sơ phát hành (\textbf{v1.1.1}):\\
   \texttt{github.com/dangminhquandk/restaurant-management-system}\par}
 \end{hustdarkframe}
 
